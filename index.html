@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Patanjali Order Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C38;
+    --saffron-pale: #FFF3E8;
+    --green: #1B7A2E;
+    --green-light: #27A540;
+    --green-pale: #E8F5EC;
+    --dark: #1A1A1A;
+    --mid: #555;
+    --light: #888;
+    --border: #E0E0E0;
+    --bg: #F7F7F5;
+    --white: #FFFFFF;
+    --red: #D32F2F;
+    --blue: #1565C0;
+    --blue-light: #E3F2FD;
+    --shadow: 0 2px 12px rgba(0,0,0,0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--saffron) 0%, #FF4500 100%);
+    color: white;
+    padding: 14px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 16px rgba(255,107,0,0.35);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: white; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    cursor: pointer; position: relative;
+  }
+  .header-title { font-family: 'Baloo 2', cursive; font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .header-sub { font-size: 11px; opacity: 0.85; margin-top: 1px; }
+  .item-count-badge {
+    margin-left: auto; background: white; color: var(--saffron);
+    border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 700;
+    display: none; flex-shrink: 0;
+  }
+  .item-count-badge.visible { display: block; }
+
+  /* Help button in header */
+  .help-btn {
+    background: rgba(255,255,255,0.25); border: none; border-radius: 50%;
+    width: 32px; height: 32px; color: white; font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    margin-left: 6px; transition: background 0.2s;
+  }
+  .help-btn:active { background: rgba(255,255,255,0.4); }
+
+  .section { background: var(--white); margin: 10px 10px 0; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .section-header {
+    background: var(--green);
+    color: white; padding: 10px 14px;
+    font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  .section-header .chevron { margin-left: auto; transition: transform 0.25s; font-size: 16px; }
+  .section-header.collapsed .chevron { transform: rotate(-90deg); }
+  .section-body { padding: 12px 12px 8px; }
+  .section-body.hidden { display: none; }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-full { grid-column: 1/-1; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+  .field input, .field select {
+    width: 100%; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: 'Noto Sans', sans-serif; color: var(--dark);
+    background: var(--bg); outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--saffron); background: white; }
+
+  /* ZSM field styling */
+  .zsm-field label { color: var(--blue); }
+  .zsm-field input:focus { border-color: var(--blue); }
+
+  .cat-tabs-wrap { overflow-x: auto; padding: 10px 10px 0; scrollbar-width: none; }
+  .cat-tabs-wrap::-webkit-scrollbar { display: none; }
+  .cat-tabs { display: flex; gap: 7px; width: max-content; }
+  .cat-tab {
+    padding: 7px 13px; border-radius: 20px; border: 1.5px solid var(--border);
+    font-size: 12px; font-weight: 600; background: white; color: var(--mid); cursor: pointer;
+    white-space: nowrap; transition: all 0.18s;
+  }
+  .cat-tab.active { background: var(--saffron); border-color: var(--saffron); color: white; }
+  .cat-tab .badge {
+    display: inline-block; background: var(--green); color: white;
+    border-radius: 10px; font-size: 10px; padding: 0 5px; margin-left: 4px;
+  }
+  .cat-tab.active .badge { background: white; color: var(--saffron); }
+
+  .sku-section { margin: 8px 10px 0; }
+  .sku-cat-block { display: none; }
+  .sku-cat-block.active { display: block; }
+
+  .sku-item {
+    background: white; border-radius: 10px; margin-bottom: 6px;
+    padding: 9px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    display: flex; align-items: center; gap: 8px;
+    transition: box-shadow 0.18s;
+  }
+  .sku-item.has-qty { box-shadow: 0 0 0 2px var(--green), 0 2px 8px rgba(27,122,46,0.15); }
+  .sku-item.inactive { opacity: 0.45; background: #F5F5F5; }
+  .sku-info { flex: 1; min-width: 0; }
+  .sku-thumb { width: 48px; height: 48px; flex-shrink: 0; border-radius: 8px; background: #F5F5F5; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; }
+  .sku-thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .sku-name { font-size: 12.5px; font-weight: 600; color: var(--dark); line-height: 1.3; }
+  .sku-meta { font-size: 10px; color: var(--light); margin-top: 2px; }
+  .sku-price { font-size: 11px; color: var(--light); margin-top: 1px; }
+
+  .qty-wrap { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+  .qty-row { display: flex; align-items: center; gap: 4px; }
+  .qty-label { font-size: 10px; font-weight: 700; color: var(--mid); width: 22px; text-align: right; }
+  .qty-input {
+    width: 54px; padding: 5px 6px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: 13px; font-weight: 600; text-align: center; background: var(--bg);
+    font-family: 'Noto Sans', sans-serif; color: var(--dark); outline: none;
+    transition: border-color 0.18s;
+  }
+  .qty-input:focus { border-color: var(--saffron); background: white; }
+  .qty-input.pcs:focus { border-color: var(--green); }
+  .qty-input[value]:not([value=""]) { background: var(--green-pale); border-color: var(--green); }
+  .qty-input:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; padding: 10px 12px;
+    box-shadow: 0 -3px 16px rgba(0,0,0,0.12);
+    display: flex; gap: 8px; z-index: 200;
+  }
+  .btn {
+    flex: 1; padding: 13px; border: none; border-radius: 10px;
+    font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-preview { background: var(--saffron-pale); color: var(--saffron); border: 2px solid var(--saffron); }
+  .btn-copy { background: var(--green); color: white; }
+  .btn-copy:active { transform: scale(0.97); }
+  .btn-clear { background: #FFF0F0; color: var(--red); border: 2px solid #FFCDD2; flex: 0 0 auto; padding: 13px 14px; }
+  .btn-no-order { background: #FFF3CD; color: #856404; border: 2px solid #FFEAA7; flex: 0 0 auto; padding: 13px 12px; font-size: 13px; }
+  .btn-eod { background: var(--blue-light); color: var(--blue); border: 2px solid #90CAF9; flex: 0 0 auto; padding: 13px 12px; font-size: 13px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300;
+    display: none; align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-overlay.center { align-items: center; justify-content: center; }
+  .modal {
+    background: white; border-radius: 18px 18px 0 0; padding: 16px;
+    width: 100%; max-height: 85vh; display: flex; flex-direction: column;
+    animation: slideUp 0.25s ease-out;
+  }
+  .modal.center-modal {
+    border-radius: 18px; max-width: 420px; width: calc(100% - 32px);
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-title {
+    font-family: 'Baloo 2', cursive; font-size: 17px; font-weight: 800; color: var(--green);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .modal-title .close-btn {
+    margin-left: auto; background: var(--bg); border: none; border-radius: 50%;
+    width: 32px; height: 32px; font-size: 18px; cursor: pointer; color: var(--mid);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-box {
+    flex: 1; overflow-y: auto; background: #ECE5DD;
+    border-radius: 10px; padding: 14px; font-size: 13px;
+    line-height: 1.55; color: var(--dark); white-space: pre-wrap;
+    font-family: monospace; border: 1px solid var(--border);
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .modal-actions .btn { font-size: 14px; padding: 12px; }
+
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: var(--green); color: white; padding: 10px 20px; border-radius: 20px;
+    font-weight: 600; font-size: 14px; z-index: 500; opacity: 0; transition: all 0.3s;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--light); }
+  .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  .search-wrap { padding: 8px 10px 0; }
+  .search-input {
+    width: 100%; padding: 9px 12px 9px 36px; border: 1.5px solid var(--border);
+    border-radius: 20px; font-size: 13px; outline: none; background: white;
+    transition: border-color 0.2s; font-family: 'Noto Sans', sans-serif;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.099zm-5.242 1.156a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 12px center;
+  }
+  .search-input:focus { border-color: var(--saffron); }
+
+  .section-label {
+    font-size: 10px; font-weight: 700; color: var(--saffron); text-transform: uppercase;
+    letter-spacing: 1px; padding: 12px 2px 5px; margin-top: 2px;
+  }
+
+  .saved-chip {
+    display: none; background: #D4EDDA; color: #1B7A2E;
+    font-size: 10px; font-weight: 700; border-radius: 10px;
+    padding: 2px 8px; margin-left: 6px; white-space: nowrap;
+  }
+  .saved-chip.visible { display: inline-block; }
+
+  .daily-save-row, .daily-locked-row {
+    margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .btn-save-daily {
+    background: var(--green); color: white; border: none; border-radius: 8px;
+    padding: 9px 18px; font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 0.18s;
+  }
+  .btn-save-daily:active { background: var(--green-light); }
+  .btn-edit-daily {
+    background: var(--saffron-pale); color: var(--saffron); border: 1.5px solid var(--saffron);
+    border-radius: 8px; padding: 7px 14px; font-family: 'Baloo 2', cursive;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .save-hint { font-size: 11px; color: var(--light); }
+  .locked-hint { color: var(--green); font-weight: 600; }
+
+  .ios-copy-instruction {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: #E8F5EC; border-radius: 8px; padding: 8px 12px;
+    margin-bottom: 10px; font-size: 12px; font-weight: 600; color: var(--green);
+  }
+  .ios-step {
+    background: var(--green); color: white; border-radius: 50%;
+    width: 18px; height: 18px; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+
+  .field input.locked {
+    background: #F0F8F1; border-color: #A8D5B5; color: var(--mid);
+    pointer-events: none; opacity: 0.85;
+  }
+  .order-num-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, var(--saffron-pale), #FFF8F2);
+    border: 1.5px solid #FFCCAA; border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 10px;
+  }
+  .order-num-label {
+    font-size: 11px; font-weight: 700; color: var(--saffron);
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .order-num-value {
+    font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800;
+    color: var(--saffron); letter-spacing: 1px;
+  }
+
+  /* NO ORDER MODAL */
+  .no-order-reasons { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+  .reason-btn {
+    padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--bg); font-size: 13px; font-weight: 600; text-align: left;
+    cursor: pointer; transition: all 0.15s; color: var(--dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .reason-btn:active, .reason-btn.selected { background: #FFF3CD; border-color: #FFC107; color: #856404; }
+  .custom-reason-wrap { display: none; margin-top: 4px; }
+  .custom-reason-wrap.show { display: block; }
+  .custom-reason-input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: 'Noto Sans', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  .custom-reason-input:focus { border-color: var(--saffron); }
+
+  /* ADMIN PANEL */
+  .admin-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999;
+    display: none; align-items: flex-start; justify-content: center;
+    overflow-y: auto; padding: 20px 12px 40px;
+  }
+  .admin-overlay.open { display: flex; }
+  .admin-panel {
+    background: white; border-radius: 18px; width: 100%; max-width: 520px;
+    animation: fadeIn 0.22s ease-out; overflow: hidden;
+  }
+  .admin-header {
+    background: linear-gradient(135deg, #1A1A2E, #16213E);
+    color: white; padding: 16px 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin-header-title { font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800; }
+  .admin-header-sub { font-size: 11px; opacity: 0.6; }
+  .admin-close {
+    margin-left: auto; background: rgba(255,255,255,0.15); border: none;
+    border-radius: 50%; width: 32px; height: 32px; color: white;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .admin-tabs {
+    display: flex; border-bottom: 2px solid var(--border); background: #F9F9F9;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tab {
+    flex: 1; padding: 11px 6px; text-align: center; font-size: 11px; font-weight: 700;
+    color: var(--light); cursor: pointer; transition: all 0.15s; border-bottom: 3px solid transparent;
+    margin-bottom: -2px; white-space: nowrap; min-width: 70px;
+  }
+  .admin-tab.active { color: var(--saffron); border-bottom-color: var(--saffron); background: white; }
+  .admin-content { padding: 14px; }
+  .admin-section-title {
+    font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 800;
+    color: var(--dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+
+  .sku-admin-item {
+    background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px; border: 1px solid var(--border);
+  }
+  .sku-admin-item.inactive { opacity: 0.5; background: #FFF0F0; border-color: #FFCDD2; }
+  .sku-admin-info { flex: 1; min-width: 0; }
+  .sku-admin-name { font-size: 12px; font-weight: 600; color: var(--dark); }
+  .sku-admin-meta { font-size: 11px; color: var(--light); margin-top: 2px; }
+  .btn-admin-edit {
+    background: var(--saffron-pale); color: var(--saffron); border: 1px solid var(--saffron);
+    border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-admin-del {
+    background: #FFF0F0; color: var(--red); border: 1px solid #FFCDD2;
+    border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-admin-toggle {
+    background: var(--green-pale); color: var(--green); border: 1px solid #A8D5B5;
+    border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-admin-toggle.off {
+    background: #FFF0F0; color: var(--red); border-color: #FFCDD2;
+  }
+
+  .admin-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .admin-form label { font-size: 11px; font-weight: 700; color: var(--mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; display: block; }
+  .admin-form input, .admin-form select {
+    width: 100%; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: 'Noto Sans', sans-serif; outline: none; background: var(--bg);
+    transition: border-color 0.2s;
+  }
+  .admin-form input:focus, .admin-form select:focus { border-color: var(--saffron); background: white; }
+  .admin-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .admin-form .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btn-admin-primary {
+    background: var(--green); color: white; border: none; border-radius: 8px;
+    padding: 10px 18px; font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 700;
+    cursor: pointer; width: 100%; margin-top: 4px;
+  }
+  .btn-admin-secondary {
+    background: var(--saffron); color: white; border: none; border-radius: 8px;
+    padding: 10px 18px; font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 700;
+    cursor: pointer; width: 100%; margin-top: 4px;
+  }
+  .btn-admin-danger {
+    background: #FFF0F0; color: var(--red); border: 1.5px solid #FFCDD2; border-radius: 8px;
+    padding: 10px 18px; font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 700;
+    cursor: pointer; width: 100%; margin-top: 4px;
+  }
+
+  .admin-cat-item, .admin-brand-item {
+    background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px; border: 1px solid var(--border);
+  }
+  .admin-cat-label, .admin-brand-label { font-size: 13px; font-weight: 600; flex: 1; }
+
+  .admin-tab-content { display: none; }
+  .admin-tab-content.active { display: block; }
+
+  .admin-scroll { max-height: 380px; overflow-y: auto; margin-bottom: 10px; }
+
+  .sheet-info-box {
+    background: #E8F5EC; border: 1px solid #A8D5B5; border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: var(--green);
+    line-height: 1.6;
+  }
+  .sheet-info-box code {
+    background: white; border: 1px solid #A8D5B5; border-radius: 4px;
+    padding: 1px 5px; font-family: monospace; font-size: 11px; word-break: break-all;
+  }
+  .sheet-info-box.warning {
+    background: #FFF3CD; border-color: #FFEAA7; color: #856404;
+  }
+  .sheet-info-box.warning code {
+    border-color: #FFEAA7;
+  }
+
+  /* SUMMARY MODAL */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .summary-table th {
+    background: var(--green); color: white; padding: 7px 8px; text-align: left; font-size: 11px;
+  }
+  .summary-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .summary-table tr:nth-child(even) td { background: #F9F9F9; }
+  .summary-table td.num { text-align: right; font-weight: 600; }
+
+  .pwd-modal-inner { padding: 8px 0; }
+  .pwd-input {
+    width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 10px;
+    font-size: 16px; font-family: 'Noto Sans', sans-serif; outline: none; text-align: center;
+    letter-spacing: 3px; margin: 12px 0 8px;
+    transition: border-color 0.2s;
+  }
+  .pwd-input:focus { border-color: var(--saffron); }
+  .pwd-submit {
+    width: 100%; background: linear-gradient(135deg, #1A1A2E, #16213E);
+    color: white; border: none; border-radius: 10px; padding: 13px;
+    font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .pwd-error { color: var(--red); font-size: 12px; text-align: center; margin-top: 4px; display: none; }
+
+  /* CHANGE PASSWORD */
+  .chpwd-form { display: flex; flex-direction: column; gap: 8px; }
+  .chpwd-form input {
+    width: 100%; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: 'Noto Sans', sans-serif; outline: none;
+  }
+  .chpwd-form input:focus { border-color: var(--saffron); border: 1.5px solid var(--saffron); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+  /* NO ORDER BADGE */
+  .no-order-count-bar {
+    background: #FFF8E1; border: 1px solid #FFECB3; border-radius: 8px;
+    padding: 6px 12px; margin: 8px 10px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: #856404;
+  }
+  .no-order-count-bar.hidden { display: none; }
+
+  /* DASHBOARD CARDS */
+  .dash-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+  }
+  .dash-card {
+    background: white; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 14px 12px; text-align: center;
+  }
+  .dash-card .value {
+    font-family: 'Baloo 2', cursive; font-size: 24px; font-weight: 800; color: var(--saffron);
+  }
+  .dash-card .label {
+    font-size: 11px; color: var(--mid); font-weight: 600; margin-top: 2px;
+  }
+  .dash-card.full { grid-column: 1/-1; }
+  .dash-card.full .value { font-size: 28px; }
+
+  .dash-table-wrap { overflow-x: auto; margin-bottom: 14px; }
+  .dash-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .dash-table th { background: var(--green); color: white; padding: 8px; text-align: left; position: sticky; top: 0; }
+  .dash-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .dash-table tr:nth-child(even) td { background: #F9F9F9; }
+  .dash-table td.num { text-align: right; font-weight: 600; }
+
+  .dash-section-title {
+    font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 700;
+    color: var(--dark); margin: 14px 0 8px; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* BACKUP / RESTORE */
+  .backup-box {
+    background: var(--blue-light); border: 1.5px solid #90CAF9; border-radius: 10px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .backup-box h4 { font-size: 13px; color: var(--blue); margin-bottom: 6px; }
+  .backup-box p { font-size: 11px; color: var(--mid); margin-bottom: 10px; line-height: 1.5; }
+  .file-input-wrap {
+    position: relative; overflow: hidden; display: inline-block; width: 100%;
+  }
+  .file-input-wrap input[type=file] {
+    position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+  }
+
+  /* EOD SUMMARY */
+  .eod-summary-box {
+    background: white; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .eod-cat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #F0F0F0;
+  }
+  .eod-cat-row:last-child { border-bottom: none; }
+  .eod-cat-name { font-size: 13px; font-weight: 600; }
+  .eod-cat-amt { font-size: 13px; font-weight: 700; color: var(--green); }
+
+  /* Troubleshooting accordion */
+  .trouble-item {
+    background: var(--bg); border-radius: 8px; margin-bottom: 6px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .trouble-header {
+    padding: 10px 12px; font-size: 12px; font-weight: 700; color: var(--dark);
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .trouble-header:active { background: #F0F0F0; }
+  .trouble-body {
+    padding: 0 12px 10px; font-size: 11px; color: var(--mid); line-height: 1.6;
+    display: none;
+  }
+  .trouble-body.open { display: block; }
+  .trouble-body ol, .trouble-body ul { padding-left: 16px; margin-top: 4px; }
+  .trouble-body li { margin-bottom: 4px; }
+
+  @media (max-width: 360px) {
+    .dash-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dash-card { padding: 10px 8px; }
+    .dash-card .value { font-size: 20px; }
+    .admin-tab { font-size: 10px; padding: 10px 4px; min-width: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo" id="adminTriggerZone">🌿</div>
+    <div style="flex:1;min-width:0;">
+      <div class="header-title">Patanjali Order Builder</div>
+      <div class="header-sub">B&C Vertical · Fill & Copy for WhatsApp</div>
+    </div>
+    <button class="help-btn" onclick="openUserManual()" title="Help Guide">❓</button>
+    <div class="item-count-badge" id="itemCountBadge">0 items</div>
+  </div>
+</div>
+
+<!-- DAILY DETAILS -->
+<div class="section" style="margin-top:10px;" id="dailySection">
+  <div class="section-header" id="dailyHeader" onclick="toggleSection('dailyBody','dailyHeader')">
+    <span>🔒</span> <span id="dailyHeaderText">Daily Details</span>
+    <span class="saved-chip" id="savedChip">● Saved for today</span>
+    <span class="chevron">▾</span>
+  </div>
+  <div class="section-body" id="dailyBody">
+    <div class="order-num-bar">
+      <span class="order-num-label">Order No.</span>
+      <span class="order-num-value" id="orderNumDisplay">#001</span>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Salesman Name *</label>
+        <input type="text" id="soName" placeholder="Your name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Emp Code *</label>
+        <input type="text" id="empCode" placeholder="e.g. EMP001" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>ASM Name</label>
+        <input type="text" id="asm" placeholder="ASM name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Beat Name</label>
+        <input type="text" id="beat" placeholder="Beat name" autocomplete="off">
+      </div>
+      <div class="field field-full">
+        <label>DB Name</label>
+        <input type="text" id="db" placeholder="Distributor name" autocomplete="off">
+      </div>
+      <div class="field field-full zsm-field">
+        <label>🌐 ZSM Name (Pan India Reporting)</label>
+        <input type="text" id="zsm" placeholder="ZSM Name — for admin reports only, not shown in WhatsApp" autocomplete="off">
+      </div>
+    </div>
+    <div class="daily-save-row" id="dailySaveRow">
+      <button class="btn-save-daily" onclick="saveDailyDetails()">✅ Save for Today</button>
+      <p class="save-hint">Fill once — stays locked all day</p>
+    </div>
+    <div class="daily-locked-row" id="dailyLockedRow" style="display:none;">
+      <button class="btn-edit-daily" onclick="unlockDailyDetails()">✏️ Edit Details</button>
+      <p class="save-hint locked-hint">🔒 Locked till midnight · resets tomorrow</p>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP DETAILS -->
+<div class="section" style="margin-top:8px;">
+  <div class="section-header" style="background:var(--saffron);">
+    <span>🏪</span> Shop Details
+  </div>
+  <div class="section-body">
+    <div class="field-grid">
+      <div class="field">
+        <label>Shop Name *</label>
+        <input type="text" id="retailer" placeholder="Shop name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Shop Mobile No.</label>
+        <input type="tel" id="mobile" placeholder="10-digit" maxlength="10">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NO ORDER BAR -->
+<div class="no-order-count-bar hidden" id="noOrderBar">
+  <span>🚫 No-Order Logs Today: <b id="noOrderCount">0</b></span>
+  <span style="font-size:11px;">Included in admin summary</span>
+</div>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <input type="search" class="search-input" id="searchInput" placeholder="Search SKU… (e.g. Gold Tea, Marie, Ketchup)" oninput="searchSKU(this.value)">
+</div>
+
+<!-- CATEGORY TABS -->
+<div class="cat-tabs-wrap" id="catTabsWrap">
+  <div class="cat-tabs" id="catTabs"></div>
+</div>
+
+<!-- SKU LIST -->
+<div class="sku-section" id="skuSection"></div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <button class="btn btn-clear" onclick="clearAll()" title="Clear Items">🗑️</button>
+  <button class="btn btn-no-order" onclick="openNoOrderModal()" title="No Order">🚫</button>
+  <button class="btn btn-eod" onclick="showEODSummary()" title="End of Day">📊</button>
+  <button class="btn btn-preview" onclick="showPreview()">👁</button>
+  <button class="btn btn-copy" onclick="copyToWhatsApp()">📋</button>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>📋</span> Order Preview
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="preview-box" id="previewBox"></div>
+    <div class="modal-actions">
+      <button class="btn btn-copy" onclick="copyFromModal()" style="flex:1;">✅ Copy & Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANUAL COPY MODAL (iOS) -->
+<div class="modal-overlay" id="manualCopyModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>📋</span> Copy for WhatsApp
+      <button class="close-btn" onclick="document.getElementById('manualCopyModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="ios-copy-instruction">
+      <span class="ios-step">1</span> Text is already selected below
+      <span class="ios-step">2</span> Tap <b>Copy</b> from the menu
+      <span class="ios-step">3</span> Paste in WhatsApp
+    </div>
+    <div class="preview-box" id="manualCopyBox"
+      style="user-select:all;-webkit-user-select:all;cursor:text;min-height:120px;"></div>
+    <p style="font-size:11px;color:var(--light);text-align:center;margin-top:8px;">
+      If not selected — long-press anywhere in the box → Select All → Copy
+    </p>
+  </div>
+</div>
+
+<!-- NO ORDER MODAL -->
+<div class="modal-overlay center" id="noOrderModal">
+  <div class="modal center-modal">
+    <div class="modal-title" style="color:#856404;">
+      <span>🚫</span> No Order — Select Reason
+      <button class="close-btn" onclick="closeNoOrderModal()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--light);margin-bottom:10px;" id="noOrderShopName">Shop: —</p>
+    <div class="no-order-reasons" id="noOrderReasons">
+      <button class="reason-btn" onclick="selectReason(this,'🔒 Shop Closed')">🔒 Shop Closed</button>
+      <button class="reason-btn" onclick="selectReason(this,'✈️ Retailer Not Available / Out of Station')">✈️ Retailer Not Available / Out of Station</button>
+      <button class="reason-btn" onclick="selectReason(this,'📦 No Stock Required (Already Full)')">📦 No Stock Required (Already Full)</button>
+      <button class="reason-btn" onclick="selectReason(this,'💸 Credit Issue / Outstanding Payment')">💸 Credit Issue / Outstanding Payment</button>
+      <button class="reason-btn" onclick="selectReason(this,'🏷️ Price Issue')">🏷️ Price Issue</button>
+      <button class="reason-btn" onclick="selectReason(this,'🏪 Competition Product Preferred')">🏪 Competition Product Preferred</button>
+      <button class="reason-btn" onclick="selectReason(this,'OTHER')">✏️ Other (Type your reason)</button>
+    </div>
+    <div class="custom-reason-wrap" id="customReasonWrap">
+      <input type="text" class="custom-reason-input" id="customReasonInput" placeholder="Type reason here…">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-copy" style="flex:1;font-size:13px;padding:11px;" onclick="submitNoOrder()">📲 Log & Send to WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- EOD SUMMARY MODAL -->
+<div class="modal-overlay center" id="eodModal">
+  <div class="modal center-modal" style="max-width:460px;">
+    <div class="modal-title" style="color:var(--blue);">
+      <span>📊</span> End of Day Summary
+      <button class="close-btn" onclick="closeEODModal()">✕</button>
+    </div>
+    <div id="eodContent" style="max-height:60vh;overflow-y:auto;"></div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn btn-copy" onclick="copyEODToWhatsApp()" style="flex:1;">📋 Copy for WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PASSWORD MODAL -->
+<div class="modal-overlay center" id="adminPwdModal">
+  <div class="modal center-modal">
+    <div class="modal-title" style="color:#1A1A2E;">
+      <span>🔐</span> Admin Access
+      <button class="close-btn" onclick="closeAdminPwd()">✕</button>
+    </div>
+    <div class="pwd-modal-inner">
+      <p style="font-size:12px;color:var(--light);text-align:center;">Enter admin password to continue</p>
+      <input type="password" class="pwd-input" id="adminPwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')verifyAdminPwd()">
+      <p class="pwd-error" id="pwdError">❌ Incorrect password. Try again.</p>
+      <button class="pwd-submit" onclick="verifyAdminPwd()">🔓 Unlock Admin Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <div>
+        <div class="admin-header-title">⚙️ Admin Panel</div>
+        <div class="admin-header-sub">Patanjali Order Builder · KK Access Only</div>
+      </div>
+      <button class="admin-close" onclick="closeAdminPanel()">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchAdminTab('skuTab')">📦 SKUs</div>
+      <div class="admin-tab" onclick="switchAdminTab('brandTab')">🏷️ Brands</div>
+      <div class="admin-tab" onclick="switchAdminTab('catTab')">📂 Categories</div>
+      <div class="admin-tab" onclick="switchAdminTab('dashTab')">📈 Dashboard</div>
+      <div class="admin-tab" onclick="switchAdminTab('backupTab')">💾 Backup</div>
+      <div class="admin-tab" onclick="switchAdminTab('sheetTab')">📊 G-Sheet</div>
+      <div class="admin-tab" onclick="switchAdminTab('settingsTab')">🔧 Settings</div>
+    </div>
+    <div class="admin-content">
+
+      <!-- SKU MANAGER TAB -->
+      <div class="admin-tab-content active" id="skuTab">
+        <div class="admin-section-title">➕ Add New SKU</div>
+        <div class="admin-form">
+          <div>
+            <label>Category</label>
+            <select id="adminSkuCat"></select>
+          </div>
+          <div>
+            <label>Brand</label>
+            <input type="text" id="adminSkuBrand" placeholder="e.g. GOLD TEA">
+          </div>
+          <div>
+            <label>SKU Name</label>
+            <input type="text" id="adminSkuName" placeholder="e.g. GOLD TEA - 2 KG (JAR)">
+          </div>
+          <div>
+            <label>Grammage (e.g. 1 KG, 500 GM)</label>
+            <input type="text" id="adminSkuGrammage" placeholder="e.g. 1 KG">
+          </div>
+          <div class="form-row-3">
+            <div>
+              <label>MRP (₹)</label>
+              <input type="number" id="adminSkuMrp" placeholder="510" min="0" step="0.01">
+            </div>
+            <div>
+              <label>PTR (Per PCS) (₹)</label>
+              <input type="number" id="adminSkuPcsPrice" placeholder="440.50" min="0" step="0.01">
+            </div>
+            <div>
+              <label>CLD Size</label>
+              <input type="number" id="adminSkuCld" placeholder="12" min="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>PTR (Per CLD) (₹)</label>
+              <input type="number" id="adminSkuCldPrice" placeholder="5286" min="0" step="0.01">
+            </div>
+            <div>
+              <label>CLD Qty (auto)</label>
+              <input type="number" id="adminSkuCldQty" placeholder="12" min="1" readonly style="background:#F0F0F0;">
+            </div>
+          </div>
+          <button class="btn-admin-primary" onclick="adminAddSKU()">➕ Add SKU</button>
+        </div>
+        <hr class="divider">
+        <div class="admin-section-title">✏️ Manage SKUs</div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:0.5px;">Filter by Category</label>
+          <select id="adminSkuFilterCat" onchange="renderAdminSKUList()" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;margin-top:4px;outline:none;"></select>
+        </div>
+        <div class="admin-scroll" id="adminSkuList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- BRAND MANAGER TAB -->
+      <div class="admin-tab-content" id="brandTab">
+        <div class="admin-section-title">➕ Add New Brand</div>
+        <div class="admin-form">
+          <div>
+            <label>Category</label>
+            <select id="adminBrandCat"></select>
+          </div>
+          <div>
+            <label>Brand Name</label>
+            <input type="text" id="adminBrandName" placeholder="e.g. GOLD TEA">
+          </div>
+          <button class="btn-admin-primary" onclick="adminAddBrand()">➕ Add Brand</button>
+        </div>
+        <hr class="divider">
+        <div class="admin-section-title">🏷️ Current Brands</div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:0.5px;">Filter by Category</label>
+          <select id="adminBrandFilterCat" onchange="renderAdminBrandList()" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;margin-top:4px;outline:none;"></select>
+        </div>
+        <div class="admin-scroll" id="adminBrandList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- CATEGORIES TAB -->
+      <div class="admin-tab-content" id="catTab">
+        <div class="admin-section-title">➕ Add New Category</div>
+        <div class="admin-form">
+          <div>
+            <label>Emoji</label>
+            <input type="text" id="adminCatEmoji" placeholder="e.g. 🧃" maxlength="4">
+          </div>
+          <div>
+            <label>Category Name</label>
+            <input type="text" id="adminCatName" placeholder="e.g. Juices">
+          </div>
+          <button class="btn-admin-primary" onclick="adminAddCategory()">➕ Add Category</button>
+        </div>
+        <hr class="divider">
+        <div class="admin-section-title">📂 Current Categories</div>
+        <div class="admin-scroll" id="adminCatList"></div>
+      </div>
+
+      <!-- DASHBOARD TAB -->
+      <div class="admin-tab-content" id="dashTab">
+        <div id="adminDashboardContent"></div>
+      </div>
+
+      <!-- BACKUP TAB -->
+      <div class="admin-tab-content" id="backupTab">
+        <div class="admin-section-title">💾 Backup & Restore</div>
+
+        <div class="backup-box">
+          <h4>📤 Export Backup</h4>
+          <p>Download a complete JSON backup of all your data including SKUs, categories, brands, orders, settings, and user details.</p>
+          <button class="btn-admin-primary" onclick="exportBackup()">📥 Export Full Backup (JSON)</button>
+        </div>
+
+        <div class="backup-box" style="background:#FFF8E1;border-color:#FFEAA7;">
+          <h4 style="color:#856404;">📥 Import Backup</h4>
+          <p style="color:#856404;">Select a previously exported JSON backup file to restore all data. <b>Current data will be overwritten.</b></p>
+          <div class="file-input-wrap">
+            <button class="btn-admin-secondary" style="margin-top:0;">📁 Choose Backup File</button>
+            <input type="file" id="backupFileInput" accept=".json" onchange="importBackup(this)">
+          </div>
+          <p id="importStatus" style="margin-top:8px;font-size:11px;color:var(--mid);display:none;"></p>
+        </div>
+
+        <hr class="divider">
+        <div class="admin-section-title">📋 What's Included</div>
+        <ul style="font-size:12px;color:var(--mid);line-height:1.8;padding-left:18px;">
+          <li>✅ All SKU data with MRP, PTR (Per PCS), PTR (Per CLD), Grammage, Brand</li>
+          <li>✅ Categories and Brands configuration</li>
+          <li>✅ All submitted Orders (last 7 days)</li>
+          <li>✅ No-Order logs</li>
+          <li>✅ User Details (Daily saved info)</li>
+          <li>✅ Admin Settings (password, Google Sheet URL)</li>
+        </ul>
+      </div>
+
+      <!-- GOOGLE SHEET TAB -->
+      <div class="admin-tab-content" id="sheetTab">
+        <div class="sheet-info-box">
+          📋 <b>How to set up Google Sheet sync:</b><br>
+          1. Open your Google Sheet<br>
+          2. Extensions → Apps Script<br>
+          3. Paste the script below → Deploy as Web App<br>
+          4. Set access to <b>"Anyone"</b> → Copy Web App URL<br>
+          5. Paste URL below and Save<br>
+          6. <b>Make sure the Sheet has two tabs:</b> "Orders" and "No Orders"
+        </div>
+        <div class="admin-form">
+          <div>
+            <label>Google Apps Script Web App URL</label>
+            <input type="url" id="adminSheetUrl" placeholder="https://script.google.com/macros/s/…/exec">
+          </div>
+          <button class="btn-admin-primary" onclick="adminSaveSheetUrl()">💾 Save URL</button>
+          <button class="btn-admin-secondary" onclick="adminTestSheet()" style="margin-top:4px;background:var(--saffron);">🔗 Test Connection</button>
+        </div>
+        <hr class="divider">
+        <div class="admin-section-title">📜 Apps Script Code</div>
+        <div style="background:#1A1A2E;border-radius:8px;padding:12px;overflow-x:auto;max-height:200px;overflow-y:auto;">
+          <pre id="appsScriptCode" style="color:#7EC8E3;font-size:10px;line-height:1.6;white-space:pre;font-family:monospace;"></pre>
+        </div>
+        <button onclick="copyAppsScript()" style="margin-top:8px;width:100%;padding:9px;background:var(--saffron-pale);color:var(--saffron);border:1.5px solid var(--saffron);border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">📋 Copy Script</button>
+
+        <hr class="divider">
+        <div class="admin-section-title">🔧 Troubleshooting Guide</div>
+
+        <div class="sheet-info-box warning">
+          ⚠️ <b>Most Common Issue:</b> "Test says sent but Sheet is empty"<br>
+          This usually means one of the steps below was missed.
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Step 1:</b> Create the Sheet tabs correctly
+          </div>
+          <div class="trouble-body">
+            Before running the script, manually create TWO tabs in your Google Sheet:
+            <ol>
+              <li>First tab named exactly: <b>Orders</b></li>
+              <li>Second tab named exactly: <b>No Orders</b></li>
+            </ol>
+            The script appends rows to these tabs. If they don't exist, data may go to wrong place.
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Step 2:</b> Deploy as Web App (not as API)
+          </div>
+          <div class="trouble-body">
+            <ol>
+              <li>In Apps Script, click <b>Deploy → New deployment</b></li>
+              <li>Click gear icon ⚙️ and select <b>Web app</b></li>
+              <li>Description: "Patanjali Order Sync"</li>
+              <li>Execute as: <b>Me</b></li>
+              <li>Who has access: <b>Anyone</b></li>
+              <li>Click <b>Deploy</b></li>
+              <li>Authorize the permissions (click through warnings)</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Step 3:</b> Copy the correct URL
+          </div>
+          <div class="trouble-body">
+            After deploying, copy the <b>Web App URL</b> (ends with <code>/exec</code>).<br><br>
+            ⚠️ <b>Do NOT use:</b>
+            <ul>
+              <li>The script editor URL (has <code>/edit</code>)</li>
+              <li>The deployment ID only</li>
+            </ul>
+            The URL must end with <code>/exec</code> to work.
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Step 4:</b> Redeploy after code changes
+          </div>
+          <div class="trouble-body">
+            Every time you edit the Apps Script code:
+            <ol>
+              <li>Click <b>Deploy → Manage deployments</b></li>
+              <li>Click the pencil icon ✏️ on the existing deployment</li>
+              <li>Select the latest version from dropdown</li>
+              <li>Click <b>Deploy</b></li>
+            </ol>
+            If you don't redeploy, the OLD code still runs.
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Why "Test Sent" but no data appears?</b>
+          </div>
+          <div class="trouble-body">
+            This app uses <code>mode: 'no-cors'</code> for security. This means:
+            <ul>
+              <li>✅ The data IS sent to Google (silently)</li>
+              <li>❌ The app cannot read the response back</li>
+              <li>❌ If there's a Sheet error, the app won't know</li>
+            </ul>
+            <b>To verify data is arriving:</b>
+            <ol>
+              <li>Check the "Orders" tab directly after sending a test</li>
+              <li>In Apps Script, click <b>Executions</b> (left menu)</li>
+              <li>Look for green ✅ or red ❌ execution entries</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Check Executions for Errors</b>
+          </div>
+          <div class="trouble-body">
+            In Apps Script left sidebar, click <b>Executions</b>.<br><br>
+            Look for your recent runs:
+            <ul>
+              <li>🟢 Green check = Script ran successfully</li>
+              <li>🔴 Red X = Script had an error (click to see details)</li>
+              <li>⚪ Clock icon = Script is still running</li>
+            </ul>
+            Common errors:
+            <ul>
+              <li><b>"Sheet not found"</b> → Create "Orders" and "No Orders" tabs manually</li>
+              <li><b>"Permission denied"</b> → Re-deploy with "Anyone" access</li>
+              <li><b>"Cannot call method"</b> → Check for typos in the script</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            🔴 <b>Important: No-CORS Mode Limitation</b>
+          </div>
+          <div class="trouble-body">
+            Because this app runs from a saved home screen (not a website), it uses <code>no-cors</code> mode for security.
+            <br><br>
+            <b>This means:</b>
+            <ul>
+              <li>Data DOES reach your Google Sheet ✅</li>
+              <li>You cannot see error messages in the app ⚠️</li>
+              <li>Always check the Sheet tab directly after sending ✅</li>
+              <li>Use Apps Script "Executions" to debug ⚠️</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div class="admin-tab-content" id="settingsTab">
+        <div class="admin-section-title">🔑 Change Admin Password</div>
+        <div class="chpwd-form admin-form">
+          <div>
+            <label>Current Password</label>
+            <input type="password" id="chPwdCurrent" placeholder="Current password">
+          </div>
+          <div>
+            <label>New Password</label>
+            <input type="password" id="chPwdNew" placeholder="New password">
+          </div>
+          <div>
+            <label>Confirm New Password</label>
+            <input type="password" id="chPwdConfirm" placeholder="Confirm new password">
+          </div>
+          <button class="btn-admin-primary" onclick="changeAdminPassword()">🔑 Update Password</button>
+        </div>
+        <hr class="divider">
+        <div class="admin-section-title">🔄 Reset SKU Master</div>
+        <p style="font-size:12px;color:var(--light);margin-bottom:8px;">Resets all custom SKU/category changes back to original built-in data. Orders and logs are NOT affected.</p>
+        <button onclick="resetSKUMaster()" style="width:100%;padding:10px;background:#FFF0F0;color:var(--red);border:1.5px solid #FFCDD2;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">⚠️ Reset to Default SKU Master</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- HELP / USER MANUAL MODAL -->
+<div class="modal-overlay center" id="userManualModal">
+  <div class="modal center-modal" style="max-width:480px;max-height:85vh;">
+    <div class="modal-title" style="color:var(--saffron);">
+      <span>📖</span> User Guide
+      <button class="close-btn" onclick="closeUserManual()">✕</button>
+    </div>
+    <div id="userManualContent" style="max-height:60vh;overflow-y:auto;font-size:12px;line-height:1.7;color:var(--mid);">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+
+// ============================================================
+// SKU MASTER DATA — [name, cldMrp, cldSize, ptrPerPcs, ptrPerCld, grammage, brand, active]
+// ============================================================
+const DEFAULT_SKU_DATA = {
+  "🍵 Tea": [
+    ["GOLD TEA - 1 KG (JAR)", 510.0, 12, 440.49904, 5285.988484, "1 KG", "GOLD TEA", true],
+    ["GOLD TEA - 1 KG (STANDY POUCH)", 500.0, 12, 431.861804, 5182.341651, "1 KG", "GOLD TEA", true],
+    ["GOLD TEA - 500 GM (JAR)", 265.0, 24, 228.886756, 5493.28215, "500 GM", "GOLD TEA", true],
+    ["GOLD TEA - 500 GM (STANDY POUCH)", 260.0, 24, 224.568138, 5389.635317, "500 GM", "GOLD TEA", true],
+    ["GOLD TEA - 500 GM (QUAD)", 260.0, 24, 224.568138, 5389.635317, "500 GM", "GOLD TEA", true],
+    ["GOLD TEA - 500 GM (CEKA)", 260.0, 24, 224.568138, 5389.635317, "500 GM", "GOLD TEA", true],
+    ["GOLD TEA - 250 GM (QUAD)", 140.0, 48, 120.921305, 5804.222649, "250 GM", "GOLD TEA", true],
+    ["GOLD TEA - 250 GM (CEKA)", 140.0, 48, 120.921305, 5804.222649, "250 GM", "GOLD TEA", true],
+    ["GOLD TEA - 100 GM (POLY)", 50.0, 240, 43.18618, 10364.683301, "100 GM", "GOLD TEA", true],
+    ["GOLD TEA - 100 GM (POLY)", 50.0, 240, 43.18618, 10364.683301, "100 GM", "GOLD TEA", true],
+    ["GOLD TEA - 19 GM (RS.10) (POLY)", 10.0, 600, 8.637236, 5182.341651, "19 GM", "GOLD TEA", true],
+    ["GOLD TEA - 10 GM (RS.5) (POLY)", 5.0, 1200, 4.318618, 5182.341651, "10 GM", "GOLD TEA", true],
+    ["PREMIUM TEA - 1 KG (JAR)", 470.0, 12, 405.950096, 4871.401152, "1 KG", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 1 KG (STANDY POUCH)", 460.0, 12, 397.31286, 4767.754319, "1 KG", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 500 GM (JAR)", 245.0, 24, 211.612284, 5078.694818, "500 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 500 GM (STANDY POUCH)", 240.0, 24, 207.293666, 4975.047985, "500 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 500 GM (CEKA)", 240.0, 24, 207.293666, 4975.047985, "500 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 250 GM (POLY)", 120.0, 96, 103.646833, 9950.095969, "250 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 250 GM (CEKA)", 130.0, 48, 112.284069, 5389.635317, "250 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 100 GM (POLY)", 40.0, 240, 34.548944, 8291.746641, "100 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 100 GM (POLY)", 40.0, 240, 34.548944, 8291.746641, "100 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 30 GM (RS.10) (POLY)", 10.0, 600, 8.637236, 5182.341651, "30 GM", "PREMIUM TEA", true],
+    ["PREMIUM TEA - 12 GM (RS.5) (POLY)", 5.0, 1200, 4.318618, 5182.341651, "12 GM", "PREMIUM TEA", true],
+    ["OORJA TEA - 1 KG (STANDY POUCH)", 200.0, 12, 172.744722, 2072.93666, "1 KG", "OORJA TEA", true],
+    ["OORJA TEA - 500 GM (STANDY POUCH)", 100.0, 24, 86.372361, 2072.93666, "500 GM", "OORJA TEA", true],
+    ["OORJA TEA - 250 GM (POLY)", 50.0, 96, 43.18618, 4145.873321, "250 GM", "OORJA TEA", true],
+    ["OORJA TEA - 100 GM (POLY)", 25.0, 240, 21.59309, 5182.341651, "100 GM", "OORJA TEA", true],
+    ["OORJA TEA - 100 GM (POLY)", 25.0, 240, 21.59309, 5182.341651, "100 GM", "OORJA TEA", true],
+    ["OORJA TEA - 30 GM (RS.10) (POLY)", 10.0, 600, 8.637236, 5182.341651, "30 GM", "OORJA TEA", true],
+    ["OORJA TEA - 15 GM (RS.5) (POLY)", 5.0, 1200, 4.318618, 5182.341651, "15 GM", "OORJA TEA", true],
+  ],
+  "🥣 Cereals & Oats": [
+    ["CHOCOS 250 GMS", 89.0, 48, 74.166667, 3560.0, "250 GM", "CHOCO FLAKES", true],
+    ["CHOCOS 125 GMS", 49.0, 72, 40.833333, 2940.0, "125 GM", "CHOCO FLAKES", true],
+    ["CHOCO FLAKES 30G (96 PCS)", 9.0, 96, 7.5, 720.0, "30G", "CHOCO FLAKES", true],
+    ["CHOCOLIOUS-CHOCO FILL PILLOW - 250 GM", 120.0, 24, 90.592662, 2174.223895, "250 GM", "CHOCO FILL", true],
+    ["CHOCOLIOUS-CHOCO FILL PILLOW - 125 GM", 62.0, 48, 46.806209, 2246.698024, "125 GM", "CHOCO FILL", true],
+    ["CHOCOLIOUS CHOCO FILLS PILLOW 20G(96 PC)", 9.0, 96, 7.147225, 686.133584, "20G", "CHOCO FILL", true],
+    ["CORN FLAKES 875 GM", 222.0, 6, 167.596425, 1005.578551, "875 GM", "CORN FLAKES", true],
+    ["CORN FLAKES MIX D CUT 500GM P (18 PC)", 124.0, 18, 93.612418, 1685.023518, "500GM", "CORN FLAKES", true],
+    ["CORNFLAKES MIX 35G (96 PCS)", 9.0, 96, 6.79445, 652.267168, "35G", "CORN FLAKES", true],
+    ["MUESLI FRUIT & NUT 450G (10 PCS)", 231.0, 10, 165.336312, 1653.363123, "450G", "MUESLI FRUIT & NUT", true],
+    ["MUESLI FRUIT & NUT 200G (20 PCS)", 106.0, 20, 75.868611, 1517.372217, "200G", "MUESLI FRUIT & NUT", true],
+    ["MUESLI FRUIT & NUT 30GM", 13.0, 200, 10.833333, 2166.666667, "30GM", "MUESLI FRUIT & NUT", true],
+    ["MASALA OATS 400 GM", 106.0, 24, 80.023518, 1920.56444, "400 GM", "MASALA OATS", true],
+    ["MASALA OATS 200GM", 57.0, 60, 43.031515, 2581.890875, "200GM", "MASALA OATS", true],
+    ["MASALA OATS 40 GM", 13.0, 144, 9.814205, 1413.245532, "40 GM", "MASALA OATS", true],
+    ["OATS 1000 GM", 200.0, 12, 150.98777, 1811.853246, "1000 GM", "OATS", true],
+    ["OATS 500GM", 100.0, 24, 75.493885, 1811.853246, "500GM", "OATS", true],
+    ["OATS 200GM", 45.0, 60, 33.972248, 2038.334901, "200GM", "OATS", true],
+    ["OATS 40 GM", 10.0, 180, 7.549389, 1358.889934, "40 GM", "OATS", true],
+    ["OATS DALIA - 400 GM (T)", 70.0, 24, 52.84572, 1268.297272, "400 GM", "OATS DALIA", true],
+    ["OATS DALIA - 200 GM (T)", 35.0, 60, 26.42286, 1585.37159, "200 GM", "OATS DALIA", true],
+    ["TOMATO OATS 400 GM", 106.0, 24, 80.023518, 1920.56444, "400 GM", "TOMATO OATS", true],
+    ["TOMATO OATS 200GM", 57.0, 60, 43.031515, 2581.890875, "200GM", "TOMATO OATS", true],
+    ["TOMATO OATS 40 GM", 13.0, 144, 9.814205, 1413.245532, "40 GM", "TOMATO OATS", true],
+    ["HIKICK CANDY - KACHA AAM (JAR)", 140.0, 16, 109.948816, 1759.181062, "", "TOMATO OATS", true],
+    ["MINT CANDY MENTHOL", 140.0, 16, 109.948816, 1759.181062, "", "TOMATO OATS", true],
+  ],
+  "🍬 Candy": [
+    ["HIKICK CANDY - KACHA AAM (JAR)", 140.0, 16, 109.948816, 1759.181062, "", "TOMATO OATS", true],
+    ["MINT CANDY MENTHOL", 140.0, 16, 109.948816, 1759.181062, "", "TOMATO OATS", true],
+  ],
+  "🍅 Ketchup": [
+    ["TOMATO KETCHUP W.ONION GARLIC 950GM(P)", 150.0, 12, 107.361242, 1288.334901, "950GM", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP WITH ONION & GARLIC 1 KG", 145.0, 12, 120.833333, 1450.0, "1 KG", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP WITH ONION GARLIC 500 GM", 103.0, 12, 73.721386, 884.656632, "500 GM", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP W.ONION GARLIC 450GM(P)", 75.0, 24, 56.620414, 1358.889934, "450GM", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP WITH ONION & GARLIC 200 G", 56.0, 24, 40.08153, 961.956726, "200 G", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP -W. OG 90 GM (PICHKU PACK)", 18.0, 96, 13.588899, 1304.534337, "90 GM", "W O/G KETCHUP", true],
+    ["TOMATO KETCHUP W/O ONION GRLC 950GM(P)", 140.0, 12, 100.203826, 1202.445908, "950GM", "W/O O.G KETCHUP", true],
+    ["TOMATO KETCHUP W/O ONION & GARLIC 1 KG", 140.0, 12, 116.666667, 1400.0, "1 KG", "W/O O.G KETCHUP", true],
+    ["TOMATO KETCHUP 500 G(W/O ONION GARLIC)", 93.0, 12, 66.56397, 798.767639, "500 G", "W/O O.G KETCHUP", true],
+    ["TOMATO KETCHUP W/O ONION GRLC 450GM(P)", 70.0, 24, 52.84572, 1268.297272, "450GM", "W/O O.G KETCHUP", true],
+    ["TOMATO KETCHUP W/O ONION & GARLIC 200 G", 46.0, 24, 34.727187, 833.452493, "200 G", "W/O O.G KETCHUP", true],
+  ],
+  "🥒 Pickle": [
+    ["AMLA PICKLE 1 KG", 187.0, 12, 121.453246, 1457.438946, "1 KG", "AMLA PICKLE", true],
+    ["AMLA PICKLE 500 GM", 112.0, 20, 72.742051, 1454.841016, "500 GM", "AMLA PICKLE", true],
+    ["BHARWA LAL MIRCH PICKLE 500 GM", 196.0, 20, 134.673942, 2693.478833, "500 GM", "BHARWA PICKLE", true],
+    ["BHARWA LAL MIRCH PICKLE 200 GM", 75.0, 48, 60.0, 2880.0, "200 GM", "BHARWA PICKLE", true],
+    ["GARLIC PICKLE 1 KG", 384.0, 12, 278.300659, 3339.607902, "1 KG", "GARLIC PICKLE", true],
+    ["GARLIC PICKLE 500 GM", 196.0, 20, 142.049294, 2840.985889, "500 GM", "GARLIC PICKLE", true],
+    ["GARLIC PICKLE 200G", 75.0, 48, 60.0, 2880.0, "200G", "GARLIC PICKLE", true],
+    ["GINGER PICKLE 1 KG", 281.0, 12, 224.8, 2697.6, "1 KG", "GINGER PICKLE", true],
+    ["GINGER PICKLE 500 GM", 150.0, 20, 120.0, 2400.0, "500 GM", "GINGER PICKLE", true],
+    ["GREEN CHILLI LEMON PICKLE 500 GM", 136.0, 20, 103.682408, 2073.648166, "500 GM", "GREEN CH.PICKLE", true],
+    ["GREEN CHILLI LEMON PICKLE 200 GM", 75.0, 48, 60.0, 2880.0, "200 GM", "GREEN CH.PICKLE", true],
+    ["LEMON PICKLE 500 GM", 136.0, 20, 108.8, 2176.0, "500 GM", "LEMON PICKLE", true],
+    ["LEMON PICKLE 200 GM", 50.0, 48, 40.0, 1920.0, "200 GM", "LEMON PICKLE", true],
+    ["MANGO PICKLE 500 GM", 136.0, 20, 88.329633, 1766.592662, "500 GM", "MANGO PICKLE", true],
+    ["MANGO PICKLE 200 GM", 50.0, 48, 40.0, 1920.0, "200 GM", "MANGO PICKLE", true],
+    ["MIXED PICKLE 1 KG", 206.0, 12, 157.048354, 1884.580245, "1 KG", "MIXED PICKLE", true],
+    ["MIX PICKLE 500 GM", 131.0, 20, 99.870555, 1997.411101, "500 GM", "MIXED PICKLE", true],
+    ["MIXED PICKLE - 200 GM", 46.0, 48, 35.06905, 1683.314393, "200 GM", "MIXED PICKLE", true],
+  ],
+  "🍓 Jam": [
+    ["ALOEVERA MIXED FRUIT JAM 500 G", 65.0, 12, 56.034483, 672.413793, "500 G", "ALOEVERA JAM", true],
+    ["ALOEVERA PINEAPPLE JAM 500 G", 65.0, 12, 56.034483, 672.413793, "500 G", "ALOEVERA JAM", true],
+    ["GUAVA JAM 500 G", 154.0, 12, 113.647495, 1363.769938, "500 G", "MIXED FRUIT JAM", true],
+    ["MIXED FRUIT JAM 500 G", 117.0, 12, 80.392098, 964.705174, "500 G", "MIXED FRUIT JAM", true],
+    ["PINEAPPLE JAM 500 G", 117.0, 12, 80.392098, 964.705174, "500 G", "GUAVA JAM", true],
+    ["MIXED FRUIT JAM 90 GM", 23.0, 72, 17.534525, 1262.485795, "90 GM", "PINEAPPLE JAM", true],
+  ],
+  "🍜 Noodles": [
+    ["PATANJALI TWISTY TASTY NOODLES-200g", 40.0, 12, 33.544694, 402.536331, "200G", "TWISTY TASTY NOODLE", true],
+    ["PATANJALI TWISTY TASTY NOODLES-50g", 10.0, 48, 8.564402, 411.091308, "50G", "TWISTY TASTY NOODLE", true],
+    ["ATTA NOODLES CHATPATA F.PACK 240-G", 48.0, 24, 40.253633, 966.087195, "", "ATTA NOODLE", true],
+    ["ATTA NOODLES CHATPATA-60 GM (96 PC)", 12.0, 96, 10.277283, 986.619139, "60 GM", "ATTA NOODLE", true],
+    ["ATTA NOODLES CLASSIC F.PACK 240 G", 48.0, 24, 40.253633, 966.087195, "240 G", "ATTA NOODLE", true],
+    ["ATTA NOODLES CLASSIC-60 GM (96 PC)", 12.0, 96, 10.277283, 986.619139, "60 GM", "ATTA NOODLE", true],
+    ["ATTA NOODLES DESI MASALA 60 GM (96 PC)", 12.0, 96, 10.277283, 986.619139, "60 GM", "ATTA NOODLE", true],
+    ["ATTA NOODLES YUMMY MASALA 60 GM (96PC)", 12.0, 96, 10.277283, 986.619139, "60 GM", "ATTA NOODLE", true],
+  ],
+  "🍞 Rusk": [
+    ["ATTA DOODH RUSK 300 GM", 50.0, 24, 44.642857, 1071.428571, "300 GM", "ATTA RUSK", true],
+    ["ATTA DOODH RUSK 182 G", 30.0, 32, 26.785714, 857.142857, "182 G", "ATTA RUSK", true],
+    ["SUJI ELAICHI RUSK 300 GM", 50.0, 24, 44.642857, 1071.428571, "300 GM", "SUJI RUSK", true],
+    ["SUJI ELAICHI RUSK 182 G", 30.0, 32, 26.785714, 857.142857, "182 G", "SUJI RUSK", true],
+    ["SUJI ELAICHI RUSK 63.6 GM", 10.0, 36, 8.928571, 321.428571, "6 GM", "SUJI RUSK", true],
+  ],
+
+  "🍪 Biscuits & Cookies": [
+    ["NARIYAL COOKIES 200 GM (BAKERY)", 50.0, 24, 44.642857, 1071.428571, "200 GM", "NARIYAL COOKIES", true],
+    ["JEERA COOKIES 200 G", 50.0, 24, 44.642857, 1071.428571, "200 G", "JEERA COOKIES", true],
+    ["7 GRAIN DIGESTIVE BISCUIT 200 GM", 75.0, 20, 66.964286, 1339.285714, "200 GM", "7 GRAIN BISCUIT", true],
+    ["RAGI COOKIES DIGESTIVE 200 GM", 75.0, 20, 66.964286, 1339.285714, "200 GM", "RAGI COOKIES", true],
+    ["CHYAWANPRASH COOKIES 300 GM", 200.0, 12, 160.268714, 1923.224568, "300 GM", "RAGI COOKIES", true],
+    ["ALMOND & RAISINS COOKIES 300 GM", 200.0, 12, 160.268714, 1923.224568, "300 GM", "RAGI COOKIES", true],
+    ["DIGESTIVE COOKIES (WHOLE WHEAT) 250 GM", 50.0, 20, 44.642857, 892.857143, "250 GM", "DIGESTIVE COOKIES", true],
+    ["DIGESTIVE BISCUIT 100 GM", 20.0, 48, 17.857143, 857.142857, "100 GM", "DIGESTIVE BISCUIT", true],
+    ["AAROGYA BISCUIT 68 GM", 10.0, 100, 8.928571, 892.857143, "68 GM", "AAROGYA BISCUIT", true],
+    ["MARIE BISCUIT 300 G (16 PC)", 40.0, 16, 35.714286, 571.428571, "300 G", "MARIE BISCUIT", true],
+    ["MARIE BISCUIT 210 G", 30.0, 24, 26.785714, 642.857143, "210 G", "MARIE BISCUIT", true],
+    ["MARIE BISCUIT 70 GM", 10.0, 48, 8.928571, 428.571429, "70 GM", "MARIE BISCUIT", true],
+    ["CRUNCHY COCONUT COOKIES 210GM", 30.0, 30, 26.785714, 803.571429, "210GM", "CRUNCHY COCONUT", true],
+    ["CRUNCHY COCONUT COOKIES 70 GM", 10.0, 72, 8.928571, 642.857143, "70 GM", "CRUNCHY COCONUT", true],
+    ["CRUNCHY COCONUT COOKIES 35 GM", 5.0, 144, 4.464286, 642.857143, "35 GM", "CRUNCHY COCONUT", true],
+    ["CREAMFEAST CHOCOLATE BISCUIT 65 GM", 10.0, 72, 8.928571, 642.857143, "65 GM", "CREAMFEAST CHOCO", true],
+    ["CREAMFEAST CHOCO BISCUIT 32.5 GM", 5.0, 144, 4.464286, 642.857143, "5 GM", "CREAMFEAST CHOCO", true],
+    ["CREAMFEAST ELAICHI BISCUIT 65 GM", 10.0, 72, 8.928571, 642.857143, "65 GM", "CREAMFEAST ELAICHI", true],
+    ["CREAMFEAST ELAICHI BISCUIT 32.5 GM", 5.0, 144, 4.464286, 642.857143, "5 GM", "CREAMFEAST ELAICHI", true],
+    ["CREAMFEAST ORANGE BISCUIT 65 GM", 10.0, 72, 8.928571, 642.857143, "65 GM", "CREAMFEAST ORANGE", true],
+    ["CREAMFEAST ORANGE BISCUIT 32.5 GM", 5.0, 144, 4.464286, 642.857143, "5 GM", "CREAMFEAST ORANGE", true],
+    ["BUTTER COOKIES 120 GM (36 PC)", 20.0, 36, 17.857143, 642.857143, "120 GM", "BUTTER COOKIES", true],
+    ["BUTTER COOKIES 60GM", 10.0, 100, 8.928571, 892.857143, "60GM", "BUTTER COOKIES", true],
+    ["BUTTER COOKIES 30 GM", 5.0, 144, 4.464286, 642.857143, "30 GM", "BUTTER COOKIES", true],
+    ["BUTTER TOP BISCUIT 150 GM", 25.0, 24, 22.321429, 535.714286, "150 GM", "BUTTER TOP", true],
+    ["BUTTER TOP BISCUIT 70 GM", 10.0, 100, 8.928571, 892.857143, "70 GM", "BUTTER TOP", true],
+    ["CASHEW COOKIES 200 GM", 35.0, 32, 31.25, 1000.0, "200 GM", "CASHEW COOKIES", true],
+    ["CASHEW COOKIES 58 GM", 10.0, 100, 8.928571, 892.857143, "58 GM", "CASHEW COOKIES", true],
+    ["CASHEW COOKIES 30 GM", 5.0, 144, 4.464286, 642.857143, "30 GM", "CASHEW COOKIES", true],
+    ["NARIYAL BISCUIT 204 G", 30.0, 30, 26.785714, 803.571429, "204 G", "NARIYAL BISCUIT", true],
+    ["NARIYAL BISCUIT 68 GM", 10.0, 100, 8.928571, 892.857143, "68 GM", "NARIYAL BISCUIT", true],
+    ["NAMKEEN BISCUIT 120 GM", 20.0, 36, 17.857143, 642.857143, "120 GM", "NAMKEEN BISCUIT", true],
+    ["NAMKEEN BISCUIT 60G", 10.0, 50, 8.928571, 446.428571, "60G", "NAMKEEN BISCUIT", true],
+    ["NAMKEEN BISCUIT 30G", 5.0, 100, 4.464286, 446.428571, "30G", "NAMKEEN BISCUIT", true],
+    ["TWISTY TASTY BISCUIT 120 GM", 20.0, 36, 17.857143, 642.857143, "120 GM", "TWISTY TASTY BISCUIT", true],
+    ["TWISTY TASTY BISCUIT 60 GM", 10.0, 50, 8.928571, 446.428571, "60 GM", "TWISTY TASTY BISCUIT", true],
+    ["TWISTY TASTY BISCUIT 30 GM", 5.0, 100, 4.464286, 446.428571, "30 GM", "TWISTY TASTY BISCUIT", true],
+    ["HIGH KICK KRACKER BISCUIT 200GM", 30.0, 24, 26.785714, 642.857143, "200GM", "HIGH KICK KRACKER", true],
+    ["HIGH KICK KRACKER BISCUIT 66.6GM", 10.0, 60, 8.928571, 535.714286, "6GM", "HIGH KICK KRACKER", true],
+    ["JEERA BISCUIT 70 GM", 10.0, 72, 8.928571, 642.857143, "70 GM", "JEERA BISCUIT", true],
+    ["JEERA BISCUIT 35 GM", 5.0, 144, 4.464286, 642.857143, "35 GM", "JEERA BISCUIT", true],
+    ["DOODH BISCUIT 800 GM (14 PC)", 125.0, 14, 111.607143, 1562.5, "800 GM", "DOODH BISCUIT", true],
+    ["DOODH BISCUIT 255 G", 40.0, 36, 35.714286, 1285.714286, "255 G", "DOODH BISCUIT", true],
+    ["DOODH BISCUIT 150 G (40 PC)", 20.0, 40, 17.857143, 714.285714, "150 G", "DOODH BISCUIT", true],
+    ["DOODH BISCUIT 70 GM (100 PC)", 10.0, 100, 8.928571, 892.857143, "70 GM", "DOODH BISCUIT", true],
+    ["DOODH BISCUIT 35 GM (200 PC)", 5.0, 200, 4.464286, 892.857143, "35 GM", "DOODH BISCUIT", true],
+  ],
+  "🍮 Sweets": [
+    ["GULAB JAMUN - 1KG", 225.0, 12, 187.5, 2250.0, "1KG", "GULAB JAMUN", true],
+    ["RASGULLA 1 KG", 210.0, 12, 175.0, 2100.0, "1 KG", "RASGULLA", true],
+    ["SOANPAPDI (ELAICHI) 500 GM", 130.0, 12, 104.0, 1248.0, "500 GM", "SOANPAPDI", true],
+    ["SOANPAPDI (ELAICHI) 250 GM", 65.0, 24, 52.0, 1248.0, "250 GM", "SOANPAPDI", true],
+  ],
+  "🍫 Chikki & Gajjak": [
+    ["PEANUT CREAM CHIKKI 400GM", 135.0, 24, 112.5, 2700.0, "400GM", "PEANUT CHIKKI", true],
+    ["PEANUT CHIKKI 400GM", 125.0, 24, 104.166667, 2500.0, "400GM", "PEANUT CHIKKI", true],
+    ["PEANUT CREAM CHIKKI 200 GM", 70.0, 48, 58.333333, 2800.0, "200 GM", "PEANUT CHIKKI", true],
+    ["PEANUT CHIKKI 200 GM", 65.0, 48, 54.166667, 2600.0, "200 GM", "PEANUT CHIKKI", true],
+    ["AGRA GUR GAJJAK 400GM", 190.0, 24, 158.333333, 3800.0, "400GM", "GAJJAK", true],
+    ["AGRA GUR GAJJAK 200 GM", 100.0, 48, 83.333333, 4000.0, "200 GM", "GAJJAK", true],
+    ["GAJJAK GUR KHASTA 400GM", 155.0, 24, 129.166667, 3100.0, "400GM", "GAJJAK", true],
+    ["GAJJAK GUD KHASTA 200 GM", 80.0, 48, 66.666667, 3200.0, "200 GM", "GAJJAK", true],
+    ["GUR BADAM PISTA PATTI 400GM", 165.0, 24, 137.5, 3300.0, "400GM", "PISTA PATTI", true],
+    ["GUR BADAM PISTA PATTI 200GM", 85.0, 48, 70.833333, 3400.0, "200GM", "PISTA PATTI", true],
+    ["GUR REWARI 400GM", 135.0, 24, 112.5, 2700.0, "400GM", "REWARI", true],
+    ["GUD REWARI 200 GM", 70.0, 48, 58.333333, 2800.0, "200 GM", "REWARI", true],
+    ["SUGAR REWARI 400GM", 125.0, 24, 104.166667, 2500.0, "400GM", "REWARI", true],
+    ["SUGAR REWARI 200 GM", 65.0, 48, 54.166667, 2600.0, "200 GM", "REWARI", true],
+  ],
+};
+
+const SKU_IMG = {};
+
+// SKU field accessors
+function SKU_NAME(s)  { return s[0]; }
+function SKU_MRP(s)   { return s[1]; }
+function SKU_CLD(s)   { return s[2]; }
+function SKU_PCS(s)   { return s[3] != null ? s[3] : s[1]; }
+function SKU_CLDP(s)  { return s[4] != null ? s[4] : (s[1] * s[2]); }
+function SKU_GRAM(s)  { return s[5] || ''; }
+function SKU_BRAND(s) { return s[6] || ''; }
+function SKU_ACT(s)   { return s[7] !== false; }
+
+// ============================================================
+// STORAGE KEYS
+// ============================================================
+const DAILY_KEY     = 'ptfl_daily_details';
+const DAILY_DATE    = 'ptfl_daily_date';
+const ORDER_COUNT   = 'ptfl_order_count';
+const SKU_CUSTOM    = 'ptfl_sku_custom';
+const SKU_VERSION   = 'ptfl_sku_version';
+const ADMIN_PWD     = 'ptfl_admin_pwd';
+const SHEET_URL     = 'ptfl_sheet_url';
+const ORDER_LOGS    = 'ptfl_order_logs';
+const NO_ORDER_LOGS = 'ptfl_no_order_logs';
+const BRANDS_KEY    = 'ptfl_brands';
+
+// ============================================================
+// DATA MIGRATION (v1 → v2)
+// ============================================================
+function migrateData() {
+  const version = localStorage.getItem(SKU_VERSION) || '1';
+  if (version === '1') {
+    try {
+      const saved = localStorage.getItem(SKU_CUSTOM);
+      if (saved) {
+        const oldData = JSON.parse(saved);
+        const newData = {};
+        for (const cat in oldData) {
+          newData[cat] = oldData[cat].map(sku => {
+            if (Array.isArray(sku) && sku.length <= 3) {
+              const name = sku[0], mrp = sku[1], cld = sku[2];
+              const gram = extractGrammage(name);
+              const brand = extractBrand(name, cat);
+              const pcsP = Math.round(mrp * 0.864 * 100) / 100;
+              const cldP = Math.round(pcsP * cld * 100) / 100;
+              return [name, mrp, cld, pcsP, cldP, gram, brand, true];
+            }
+            return sku;
+          });
+        }
+        localStorage.setItem(SKU_CUSTOM, JSON.stringify(newData));
+      }
+    } catch(e) {}
+    localStorage.setItem(SKU_VERSION, '2');
+  }
+}
+
+function extractGrammage(name) {
+  const m = name.match(/(\d+\s*(?:KG|GM|G|GMS))/i);
+  return m ? m[1].toUpperCase() : '';
+}
+
+function extractBrand(name, cat) {
+  const parts = name.split(/[-–]/);
+  if (parts.length > 1) return parts[0].trim();
+  const words = name.split(/\s+/);
+  return words.slice(0, Math.min(2, words.length)).join(' ');
+}
+
+migrateData();
+
+// ============================================================
+// LOAD RUNTIME SKU DATA (custom overrides default)
+// ============================================================
+const RATES_VER = 'pdf-dec2026';
+if (localStorage.getItem('ptfl_rates_ver') !== RATES_VER) {
+  localStorage.removeItem(SKU_CUSTOM);
+  localStorage.setItem('ptfl_rates_ver', RATES_VER);
+}
+let SKU_DATA = loadSKUData();
+
+function loadSKUData() {
+  try {
+    const saved = localStorage.getItem(SKU_CUSTOM);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SKU_DATA));
+}
+
+function saveSKUData() {
+  try { localStorage.setItem(SKU_CUSTOM, JSON.stringify(SKU_DATA)); } catch(e) {}
+}
+
+function getAdminPwd() {
+  try { return localStorage.getItem(ADMIN_PWD) || 'KK@MIS2026'; } catch(e) { return 'KK@MIS2026'; }
+}
+
+function getSheetUrl() {
+  try { return localStorage.getItem(SHEET_URL) || ''; } catch(e) { return ''; }
+}
+
+function getBrands() {
+  try {
+    const b = localStorage.getItem(BRANDS_KEY);
+    if (b) return JSON.parse(b);
+  } catch(e) {}
+  const brands = {};
+  for (const cat in SKU_DATA) {
+    brands[cat] = [];
+    const seen = new Set();
+    SKU_DATA[cat].forEach(sku => {
+      const b = SKU_BRAND(sku);
+      if (b && !seen.has(b)) { seen.add(b); brands[cat].push(b); }
+    });
+  }
+  return brands;
+}
+
+function saveBrands(brands) {
+  try { localStorage.setItem(BRANDS_KEY, JSON.stringify(brands)); } catch(e) {}
+}
+
+// ============================================================
+// STATE
+// ============================================================
+const quantities = {};
+let activeCategory = null;
+let searchMode = false;
+let selectedReason = '';
+let adminTapCount = 0;
+let adminTapTimer = null;
+let editingSkuKey = null;
+
+// ============================================================
+// APPS SCRIPT CODE — Updated with ZSM column and better headers
+// ============================================================
+const APPS_SCRIPT = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var type = data.type || 'ORDER';
+    var sheetName = type === 'NO_ORDER' ? 'No Orders' : 'Orders';
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      if (type === 'NO_ORDER') {
+        sheet.appendRow(['Date','Time','Emp Code','Salesman','ZSM','ASM','Beat','DB','Shop','Mobile','Reason']);
+      } else {
+        sheet.appendRow(['Date','Time','Order No','Emp Code','Salesman','ZSM','ASM','Beat','DB','Shop','Mobile','SKU','Category','Pcs','CLD','Total Pcs','Amount']);
+      }
+    }
+    var rows = data.rows || [];
+    rows.forEach(function(row) { sheet.appendRow(row); });
+    return ContentService.createTextOutput(JSON.stringify({status:'ok',added:rows.length}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status:'error',msg:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+// ============================================================
+// BUILD UI
+// ============================================================
+function buildUI() {
+  const cats = Object.keys(SKU_DATA);
+  activeCategory = cats[0];
+
+  const tabsEl = document.getElementById('catTabs');
+  tabsEl.innerHTML = '';
+  cats.forEach(cat => {
+    const tab = document.createElement('div');
+    tab.className = 'cat-tab' + (cat === activeCategory ? ' active' : '');
+    tab.dataset.cat = cat;
+    tab.innerHTML = cat + '<span class="badge" id="badge_' + escId(cat) + '">0</span>';
+    tab.onclick = () => selectCategory(cat);
+    tabsEl.appendChild(tab);
+  });
+
+  const sec = document.getElementById('skuSection');
+  sec.innerHTML = '';
+  cats.forEach(cat => {
+    const block = document.createElement('div');
+    block.className = 'sku-cat-block' + (cat === activeCategory ? ' active' : '');
+    block.id = 'cat_' + escId(cat);
+
+    SKU_DATA[cat].forEach((sku, i) => {
+      const key = escId(cat) + '_' + i;
+      if (!quantities[key]) quantities[key] = { pcs: '', cld: '' };
+      block.appendChild(buildSKUItem(cat, sku, i, key));
+    });
+
+    sec.appendChild(block);
+  });
+
+  updateBadges();
+}
+
+function escId(str) {
+  return encodeURIComponent(str).replace(/[%.,]/g, '_');
+}
+
+// ============================================================
+// BUILD SKU ITEM — Updated with MRP label
+// ============================================================
+function buildSKUItem(cat, sku, i, key) {
+  const div = document.createElement('div');
+  const isActive = SKU_ACT(sku);
+  div.className = 'sku-item' + (isActive ? '' : ' inactive');
+  div.id = 'item_' + key;
+  if (!isActive) {
+    div.style.display = 'none';
+    div.dataset.inactive = '1';
+  }
+  const cldSize = SKU_CLD(sku) || '?';
+  const pcsPrice = SKU_PCS(sku);
+  const cldPrice = SKU_CLDP(sku);
+  const gram = SKU_GRAM(sku);
+  const brand = SKU_BRAND(sku);
+
+  // Updated labels: MRP, PTR (Per PCS), PTR (Per CLD)
+  div.innerHTML = `
+    <div class="sku-thumb">${SKU_IMG[SKU_NAME(sku)] ? '<img src="' + SKU_IMG[SKU_NAME(sku)] + '" alt="">' : '🛍️'}</div>
+    <div class="sku-info">
+      <div class="sku-name">${SKU_NAME(sku)}</div>
+      <div class="sku-meta">${gram ? gram + ' · ' : ''}${brand}</div>
+      <div class="sku-price">MRP ₹${SKU_MRP(sku).toFixed(2)} &nbsp;·&nbsp; PTR (Per PCS) ₹${pcsPrice.toFixed(2)} &nbsp;·&nbsp; <span style="color:var(--saffron);font-size:10px;">CLD=${cldSize}pcs @ ₹${cldPrice.toFixed(0)}</span></div>
+    </div>
+    <div class="qty-wrap">
+      <div class="qty-row">
+        <span class="qty-label" style="color:var(--green);font-size:9px;">PCS</span>
+        <input type="number" class="qty-input pcs" id="pcs_${key}" min="0" placeholder="0"
+          value="${quantities[key].pcs}" ${!isActive ? 'disabled' : ''}
+          oninput="updateQty('${key}','pcs',this.value)"
+          onfocus="this.select()">
+      </div>
+      <div class="qty-row">
+        <span class="qty-label" style="color:var(--saffron);font-size:9px;">CLD</span>
+        <input type="number" class="qty-input" id="cld_${key}" min="0" placeholder="0"
+          value="${quantities[key].cld}" ${!isActive ? 'disabled' : ''}
+          oninput="updateQty('${key}','cld',this.value)"
+          onfocus="this.select()">
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function selectCategory(cat) {
+  if (searchMode) clearSearch();
+  activeCategory = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.cat === cat);
+  });
+  document.querySelectorAll('.sku-cat-block').forEach(b => {
+    b.classList.toggle('active', b.id === 'cat_' + escId(cat));
+  });
+  const activeTab = document.querySelector('.cat-tab.active');
+  if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+// ============================================================
+// QTY UPDATE
+// ============================================================
+function updateQty(key, field, val) {
+  quantities[key][field] = val.trim();
+  const item = document.getElementById('item_' + key);
+  const hasPcs = quantities[key].pcs && parseInt(quantities[key].pcs) > 0;
+  const hasCld = quantities[key].cld && parseInt(quantities[key].cld) > 0;
+  if (item) item.classList.toggle('has-qty', hasPcs || hasCld);
+  updateBadges();
+}
+
+function updateBadges() {
+  const cats = Object.keys(SKU_DATA);
+  let totalItems = 0;
+  cats.forEach(cat => {
+    let count = 0;
+    SKU_DATA[cat].forEach((sku, i) => {
+      if (!SKU_ACT(sku)) return;
+      const key = escId(cat) + '_' + i;
+      const q = quantities[key];
+      if (q && ((q.pcs && parseInt(q.pcs) > 0) || (q.cld && parseInt(q.cld) > 0))) count++;
+    });
+    const badge = document.getElementById('badge_' + escId(cat));
+    if (badge) badge.textContent = count > 0 ? count : '0';
+    totalItems += count;
+  });
+
+  const badge = document.getElementById('itemCountBadge');
+  if (totalItems > 0) {
+    badge.textContent = totalItems + (totalItems === 1 ? ' item' : ' items');
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function searchSKU(val) {
+  const query = val.trim().toLowerCase();
+  const sec = document.getElementById('skuSection');
+  const tabsWrap = document.getElementById('catTabsWrap');
+
+  if (!query) { clearSearch(); return; }
+
+  searchMode = true;
+  tabsWrap.style.display = 'none';
+  document.querySelectorAll('.sku-cat-block').forEach(b => b.classList.remove('active'));
+
+  let searchBlock = document.getElementById('searchBlock');
+  if (!searchBlock) {
+    searchBlock = document.createElement('div');
+    searchBlock.className = 'sku-cat-block active';
+    searchBlock.id = 'searchBlock';
+    sec.insertBefore(searchBlock, sec.firstChild);
+  } else {
+    searchBlock.innerHTML = '';
+    searchBlock.className = 'sku-cat-block active';
+  }
+
+  let found = 0;
+  Object.keys(SKU_DATA).forEach(cat => {
+    let catFound = false;
+    const catItems = [];
+    SKU_DATA[cat].forEach((sku, i) => {
+      if (!SKU_ACT(sku)) return;
+      if (SKU_NAME(sku).toLowerCase().includes(query) ||
+          SKU_BRAND(sku).toLowerCase().includes(query)) {
+        const key = escId(cat) + '_' + i;
+        if (!quantities[key]) quantities[key] = { pcs: '', cld: '' };
+        catItems.push(buildSKUItem(cat, sku, i, key));
+        found++;
+        catFound = true;
+      }
+    });
+    if (catFound) {
+      const label = document.createElement('div');
+      label.className = 'section-label';
+      label.textContent = cat;
+      searchBlock.appendChild(label);
+      catItems.forEach(item => searchBlock.appendChild(item));
+    }
+  });
+
+  if (found === 0) {
+    searchBlock.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>No SKU found for "<b>' + escHtml(val) + '</b>"</p></div>';
+  }
+}
+
+function clearSearch() {
+  searchMode = false;
+  document.getElementById('catTabsWrap').style.display = '';
+  const sb = document.getElementById('searchBlock');
+  if (sb) sb.className = 'sku-cat-block';
+  selectCategory(activeCategory);
+}
+
+function escHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+
+// ============================================================
+// FORMAT ORDER — ZSM is NOT included in WhatsApp message
+// ============================================================
+function formatOrder() {
+  const name     = document.getElementById('soName').value.trim();
+  const empCode  = document.getElementById('empCode').value.trim();
+  const mobile   = document.getElementById('mobile').value.trim();
+  const asm      = document.getElementById('asm').value.trim();
+  const beat     = document.getElementById('beat').value.trim();
+  const db       = document.getElementById('db').value.trim();
+  // ZSM is captured but NOT shown in WhatsApp
+  const zsm      = document.getElementById('zsm').value.trim();
+  const retailer = document.getElementById('retailer').value.trim();
+
+  if (!name || !retailer) return null;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+  let lines = [];
+  lines.push('*📦 PATANJALI ORDER*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*Order No.* - ' + currentOrderNum());
+  if (name)     lines.push('*Salesman* - ' + name);
+  if (empCode)  lines.push('*Emp Code* - ' + empCode);
+  // ZSM intentionally omitted from WhatsApp message
+  if (asm)      lines.push('*ASM Name* - ' + asm);
+  if (beat)     lines.push('*Beat Name* - ' + beat);
+  if (db)       lines.push('*DB Name* - ' + db);
+  lines.push('*Shop Name* - ' + retailer);
+  if (mobile)   lines.push('*Shop Mobile* - ' + mobile);
+  lines.push('*Date* - ' + dateStr + ' ' + timeStr);
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*ITEMS:*');
+  lines.push('');
+
+  let totalItems = 0;
+  let grandTotal = 0;
+  const logRows = [];
+
+  Object.keys(SKU_DATA).forEach(cat => {
+    const catLines = [];
+    SKU_DATA[cat].forEach((sku, i) => {
+      if (!SKU_ACT(sku)) return;
+      const key = escId(cat) + '_' + i;
+      const q = quantities[key];
+      if (!q) return;
+      const pcs = parseInt(q.pcs) || 0;
+      const cld = parseInt(q.cld) || 0;
+      if (pcs === 0 && cld === 0) return;
+
+      const cldSize = SKU_CLD(sku) || 1;
+      const pcsPrice = SKU_PCS(sku);
+      const cldPrice = SKU_CLDP(sku);
+
+      const pcsAmt = pcs * pcsPrice;
+      const cldAmt = cld * cldPrice;
+      const totalPcs = pcs + (cld * cldSize);
+      const amount = pcsAmt + cldAmt;
+
+      let qtyStr = '';
+      if (pcs > 0 && cld > 0) {
+        qtyStr = pcs + ' Pcs + ' + cld + ' CLD (' + (cld * cldSize) + ' Pcs)';
+      } else if (pcs > 0) {
+        qtyStr = pcs + ' Pcs';
+      } else {
+        qtyStr = cld + ' CLD (' + (cld * cldSize) + ' Pcs)';
+      }
+
+      catLines.push('• ' + SKU_NAME(sku) + '\n  ' + qtyStr + '  |  ₹' + amount.toFixed(0));
+      grandTotal += amount;
+      totalItems++;
+
+      // Log rows now include ZSM for admin reporting (not visible in WhatsApp)
+      logRows.push([dateStr, timeStr, currentOrderNum(), empCode, name, zsm, asm, beat, db, retailer, mobile, SKU_NAME(sku), cat, pcs, cld, totalPcs, amount.toFixed(0)]);
+    });
+
+    if (catLines.length > 0) {
+      lines.push('*' + cat + '*');
+      catLines.forEach(l => lines.push(l));
+      lines.push('');
+    }
+  });
+
+  if (totalItems === 0) return null;
+
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*Total SKUs:* ' + totalItems);
+  lines.push('*Total Amount:* ₹' + grandTotal.toFixed(0));
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('_Sent via Patanjali Order Builder_');
+
+  formatOrder._lastLogRows = logRows;
+  formatOrder._lastMeta = { dateStr, timeStr, empCode, name, zsm, asm, beat, db, retailer, mobile, orderNo: currentOrderNum(), grandTotal: grandTotal.toFixed(0) };
+
+  return lines.join('\n');
+}
+
+// ============================================================
+// LOGGING & SHEET SYNC — Now includes ZSM column
+// ============================================================
+function logOrderLocally(logRows, meta) {
+  try {
+    const today = todayStr();
+    let logs = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    if (!logs[today]) logs[today] = [];
+    logs[today].push({ meta, rows: logRows, ts: Date.now() });
+    const keys = Object.keys(logs).sort();
+    while (keys.length > 30) { delete logs[keys.shift()]; }
+    localStorage.setItem(ORDER_LOGS, JSON.stringify(logs));
+  } catch(e) {}
+}
+
+function logNoOrderLocally(entry) {
+  try {
+    const today = todayStr();
+    let logs = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+    if (!logs[today]) logs[today] = [];
+    logs[today].push(entry);
+    localStorage.setItem(NO_ORDER_LOGS, JSON.stringify(logs));
+  } catch(e) {}
+  updateNoOrderBar();
+}
+
+function updateNoOrderBar() {
+  try {
+    const today = todayStr();
+    const logs = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+    const count = (logs[today] || []).length;
+    const bar = document.getElementById('noOrderBar');
+    document.getElementById('noOrderCount').textContent = count;
+    bar.classList.toggle('hidden', count === 0);
+  } catch(e) {}
+}
+
+function sendToSheet(payload) {
+  const url = getSheetUrl();
+  if (!url) return;
+  try {
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      mode: 'no-cors'
+    }).catch(() => {});
+  } catch(e) {}
+}
+
+// ============================================================
+// NO ORDER MODAL
+// ============================================================
+function openNoOrderModal() {
+  const shopName = document.getElementById('retailer').value.trim();
+  if (!document.getElementById('soName').value.trim()) {
+    showToast('⚠️ Save Daily Details first!'); return;
+  }
+  document.getElementById('noOrderShopName').textContent = 'Shop: ' + (shopName || '(not filled)');
+  document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+  selectedReason = '';
+  document.getElementById('customReasonWrap').classList.remove('show');
+  document.getElementById('customReasonInput').value = '';
+  document.getElementById('noOrderModal').classList.add('open');
+}
+
+function closeNoOrderModal() {
+  document.getElementById('noOrderModal').classList.remove('open');
+}
+
+function selectReason(btn, reason) {
+  document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedReason = reason;
+  const customWrap = document.getElementById('customReasonWrap');
+  if (reason === 'OTHER') {
+    customWrap.classList.add('show');
+    document.getElementById('customReasonInput').focus();
+  } else {
+    customWrap.classList.remove('show');
+  }
+}
+
+function submitNoOrder() {
+  let reason = selectedReason;
+  if (!reason) { showToast('⚠️ Select a reason first!'); return; }
+  if (reason === 'OTHER') {
+    reason = document.getElementById('customReasonInput').value.trim();
+    if (!reason) { showToast('⚠️ Type your reason!'); return; }
+  }
+
+  const name     = document.getElementById('soName').value.trim();
+  const empCode  = document.getElementById('empCode').value.trim();
+  const zsm      = document.getElementById('zsm').value.trim();
+  const asm      = document.getElementById('asm').value.trim();
+  const beat     = document.getElementById('beat').value.trim();
+  const db       = document.getElementById('db').value.trim();
+  const retailer = document.getElementById('retailer').value.trim() || '(Not filled)';
+  const mobile   = document.getElementById('mobile').value.trim();
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+  const msg = [
+    '🚫 *NO ORDER — SHOP VISIT LOG*',
+    '━━━━━━━━━━━━━━━━━━━━',
+    '*Salesman* - ' + name + (empCode ? ' (' + empCode + ')' : ''),
+    '*ASM* - ' + (asm || '—'),
+    '*Beat* - ' + (beat || '—'),
+    '*DB* - ' + (db || '—'),
+    '*Shop Name* - ' + retailer,
+    (mobile ? '*Shop Mobile* - ' + mobile : ''),
+    '*Reason* - ' + reason,
+    '━━━━━━━━━━━━━━━━━━━━',
+    '*Date* - ' + dateStr + ' ' + timeStr,
+    '_Sent via Patanjali Order Builder_'
+  ].filter(Boolean).join('\n');
+
+  const entry = { dateStr, timeStr, empCode, name, zsm, asm, beat, db, shop: retailer, mobile, reason };
+  logNoOrderLocally(entry);
+
+  // No-order sheet now includes ZSM column
+  sendToSheet({
+    type: 'NO_ORDER',
+    rows: [[dateStr, timeStr, empCode, name, zsm, asm, beat, db, retailer, mobile, reason]]
+  });
+
+  closeNoOrderModal();
+  document.getElementById('retailer').value = '';
+  document.getElementById('mobile').value = '';
+  copyText(msg, false);
+  showToast('🚫 No Order logged!');
+}
+
+// ============================================================
+// COPY / MODAL HELPERS
+// ============================================================
+function isIOS() {
+  return /ipad|iphone|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function copyText(text, incrementOrder) {
+  if (incrementOrder) { bumpOrderNum(); clearShopAndItems(); }
+
+  if (isIOS()) { showIOSCopy(text); return; }
+
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) { showToast('✅ Copied! Paste in WhatsApp'); }
+    else     { showIOSCopy(text); }
+  } catch(e) { showIOSCopy(text); }
+}
+
+function showIOSCopy(text) {
+  const box = document.getElementById('manualCopyBox');
+  box.textContent = text;
+  document.getElementById('manualCopyModal').classList.add('open');
+  setTimeout(() => {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    } catch(e) {}
+  }, 120);
+}
+
+function copyToWhatsApp() {
+  const text = formatOrder();
+  if (!text) {
+    const missing = [];
+    if (!document.getElementById('soName').value.trim()) missing.push('Salesman Name');
+    if (!document.getElementById('retailer').value.trim()) missing.push('Shop Name');
+    if (missing.length) { showToast('⚠️ Fill: ' + missing.join(', ')); return; }
+    showToast('⚠️ No items selected yet!'); return;
+  }
+  const logRows = formatOrder._lastLogRows || [];
+  const meta    = formatOrder._lastMeta || {};
+  logOrderLocally(logRows, meta);
+  sendToSheet({ type: 'ORDER', rows: logRows });
+  copyText(text, true);
+}
+
+function copyFromModal() {
+  const text = document.getElementById('previewBox').textContent;
+  closeModal();
+  formatOrder();
+  const logRows = formatOrder._lastLogRows || [];
+  const meta    = formatOrder._lastMeta || {};
+  logOrderLocally(logRows, meta);
+  sendToSheet({ type: 'ORDER', rows: logRows });
+  copyText(text, true);
+}
+
+function clearAll() {
+  if (!confirm('Clear all selected items?')) return;
+  Object.keys(quantities).forEach(k => { quantities[k] = { pcs: '', cld: '' }; });
+  document.querySelectorAll('.qty-input').forEach(i => { i.value = ''; });
+  document.querySelectorAll('.sku-item').forEach(i => i.classList.remove('has-qty'));
+  updateBadges();
+  showToast('🗑️ Items cleared!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function toggleSection(bodyId, headerId) {
+  const body = document.getElementById(bodyId);
+  const head = document.getElementById(headerId);
+  const hidden = body.classList.toggle('hidden');
+  head.classList.toggle('collapsed', hidden);
+}
+
+function showPreview() {
+  const text = formatOrder();
+  if (!text) {
+    const missing = [];
+    if (!document.getElementById('soName').value.trim()) missing.push('Salesman Name');
+    if (!document.getElementById('retailer').value.trim()) missing.push('Shop Name');
+    if (missing.length) { showToast('⚠️ Fill: ' + missing.join(', ')); return; }
+    showToast('⚠️ No items selected yet!'); return;
+  }
+  document.getElementById('previewBox').textContent = text;
+  document.getElementById('previewModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('previewModal').classList.remove('open');
+}
+
+// ============================================================
+// DAILY DETAILS — Updated with ZSM field
+// ============================================================
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function isDailyValid() {
+  try { return localStorage.getItem(DAILY_DATE) === todayStr(); } catch(e) { return false; }
+}
+
+function saveDailyDetails() {
+  const name = document.getElementById('soName').value.trim();
+  if (!name) { showToast('⚠️ Salesman Name is required'); return; }
+  const data = {
+    soName:  name,
+    empCode: document.getElementById('empCode').value.trim(),
+    asm:     document.getElementById('asm').value.trim(),
+    beat:    document.getElementById('beat').value.trim(),
+    db:      document.getElementById('db').value.trim(),
+    zsm:     document.getElementById('zsm').value.trim(),
+  };
+  try {
+    localStorage.setItem(DAILY_KEY,  JSON.stringify(data));
+    localStorage.setItem(DAILY_DATE, todayStr());
+  } catch(e) {}
+  applyLockedState(data);
+  showToast('🔒 Saved for today!');
+}
+
+function applyLockedState(data) {
+  ['soName','empCode','asm','beat','db','zsm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = data[id] || ''; el.classList.add('locked'); }
+  });
+  document.getElementById('dailySaveRow').style.display   = 'none';
+  document.getElementById('dailyLockedRow').style.display = 'flex';
+  document.getElementById('savedChip').classList.add('visible');
+  const body = document.getElementById('dailyBody');
+  const head = document.getElementById('dailyHeader');
+  body.classList.add('hidden');
+  head.classList.add('collapsed');
+}
+
+function unlockDailyDetails() {
+  ['soName','empCode','asm','beat','db','zsm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('locked');
+  });
+  document.getElementById('dailySaveRow').style.display   = 'flex';
+  document.getElementById('dailyLockedRow').style.display = 'none';
+  document.getElementById('savedChip').classList.remove('visible');
+}
+
+function loadDailyDetails() {
+  if (!isDailyValid()) {
+    try {
+      localStorage.removeItem(DAILY_KEY);
+      localStorage.removeItem(DAILY_DATE);
+      localStorage.removeItem(ORDER_COUNT);
+    } catch(e) {}
+    return;
+  }
+  try {
+    const data = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
+    if (data.soName) applyLockedState(data);
+  } catch(e) {}
+}
+
+// ============================================================
+// ORDER NUMBER COUNTER
+// ============================================================
+function getOrderCount() {
+  try { return parseInt(localStorage.getItem(ORDER_COUNT) || '0'); } catch(e) { return 0; }
+}
+function currentOrderNum() {
+  return '#' + String(getOrderCount() + 1).padStart(3, '0');
+}
+function bumpOrderNum() {
+  try {
+    const n = getOrderCount() + 1;
+    localStorage.setItem(ORDER_COUNT, String(n));
+    document.getElementById('orderNumDisplay').textContent = '#' + String(n + 1).padStart(3, '0');
+  } catch(e) {}
+}
+function initOrderNum() {
+  document.getElementById('orderNumDisplay').textContent = currentOrderNum();
+}
+
+function clearShopAndItems() {
+  document.getElementById('retailer').value = '';
+  document.getElementById('mobile').value   = '';
+  Object.keys(quantities).forEach(k => { quantities[k] = { pcs: '', cld: '' }; });
+  document.querySelectorAll('.qty-input').forEach(i => { i.value = ''; });
+  document.querySelectorAll('.sku-item').forEach(i => i.classList.remove('has-qty'));
+  updateBadges();
+}
+
+// ============================================================
+// ADMIN — HIDDEN 7-TAP TRIGGER
+// ============================================================
+document.getElementById('adminTriggerZone').addEventListener('click', function() {
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 1800);
+  if (adminTapCount >= 7) {
+    adminTapCount = 0;
+    openAdminPwd();
+  }
+});
+
+function openAdminPwd() {
+  document.getElementById('adminPwdInput').value = '';
+  document.getElementById('pwdError').style.display = 'none';
+  document.getElementById('adminPwdModal').classList.add('open');
+  setTimeout(() => document.getElementById('adminPwdInput').focus(), 200);
+}
+
+function closeAdminPwd() {
+  document.getElementById('adminPwdModal').classList.remove('open');
+}
+
+function verifyAdminPwd() {
+  const val = document.getElementById('adminPwdInput').value;
+  if (val === getAdminPwd()) {
+    closeAdminPwd();
+    openAdminPanel();
+  } else {
+    document.getElementById('pwdError').style.display = 'block';
+    document.getElementById('adminPwdInput').value = '';
+    document.getElementById('adminPwdInput').focus();
+  }
+}
+
+function openAdminPanel() {
+  populateAdminCatSelects();
+  renderAdminSKUList();
+  renderAdminBrandList();
+  renderAdminCatList();
+  renderDashboard();
+  document.getElementById('adminSheetUrl').value = getSheetUrl();
+  document.getElementById('appsScriptCode').textContent = APPS_SCRIPT;
+  document.getElementById('adminOverlay').classList.add('open');
+}
+
+function closeAdminPanel() {
+  document.getElementById('adminOverlay').classList.remove('open');
+  buildUI();
+}
+
+function switchAdminTab(tabId) {
+  document.querySelectorAll('.admin-tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  const allTabs = ['skuTab','brandTab','catTab','dashTab','backupTab','sheetTab','settingsTab'];
+  const idx = allTabs.indexOf(tabId);
+  const tabs = document.querySelectorAll('.admin-tab');
+  if (tabs[idx]) tabs[idx].classList.add('active');
+  if (tabId === 'dashTab') renderDashboard();
+}
+
+// ============================================================
+// ADMIN — POPULATE SELECTS
+// ============================================================
+function populateAdminCatSelects() {
+  const cats = Object.keys(SKU_DATA);
+  ['adminSkuCat','adminSkuFilterCat','adminBrandCat','adminBrandFilterCat'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- All --</option>';
+    cats.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ============================================================
+// ADMIN — SKU MANAGER — Updated with MRP labels
+// ============================================================
+function renderAdminSKUList() {
+  const filterCat = document.getElementById('adminSkuFilterCat').value;
+  const container = document.getElementById('adminSkuList');
+  container.innerHTML = '';
+
+  const cats = filterCat ? [filterCat] : Object.keys(SKU_DATA);
+  cats.forEach(cat => {
+    if (!SKU_DATA[cat]) return;
+    const catLabel = document.createElement('div');
+    catLabel.style.cssText = 'font-size:11px;font-weight:800;color:var(--saffron);text-transform:uppercase;letter-spacing:1px;padding:8px 0 4px;';
+    catLabel.textContent = cat;
+    container.appendChild(catLabel);
+
+    SKU_DATA[cat].forEach((sku, i) => {
+      const isActive = SKU_ACT(sku);
+      const div = document.createElement('div');
+      div.className = 'sku-admin-item' + (isActive ? '' : ' inactive');
+      // Updated labels: MRP, PTR (Per PCS), PTR (Per CLD)
+      div.innerHTML = `
+        <div class="sku-admin-info">
+          <div class="sku-admin-name">${SKU_NAME(sku)} ${isActive ? '' : '<span style="color:var(--red);font-size:10px;">[INACTIVE]</span>'}</div>
+          <div class="sku-admin-meta">MRP ₹${SKU_MRP(sku)} · PTR (Per PCS) ₹${SKU_PCS(sku).toFixed(2)} · CLD ${SKU_CLD(sku)}pcs · PTR (Per CLD) ₹${SKU_CLDP(sku).toFixed(0)} · ${SKU_GRAM(sku)} · ${SKU_BRAND(sku)}</div>
+        </div>
+        <button class="btn-admin-edit" onclick="adminEditSKU('${escId(cat)}',${i})">✏️</button>
+        <button class="btn-admin-toggle ${isActive ? '' : 'off'}" onclick="adminToggleSKU('${escId(cat)}',${i})">${isActive ? '✓' : '✗'}</button>
+        <button class="btn-admin-del" onclick="adminDelSKU('${escId(cat)}',${i})">🗑️</button>
+      `;
+      container.appendChild(div);
+    });
+  });
+}
+
+function adminAddSKU() {
+  const cat  = document.getElementById('adminSkuCat').value;
+  const brand = document.getElementById('adminSkuBrand').value.trim().toUpperCase();
+  const name = document.getElementById('adminSkuName').value.trim().toUpperCase();
+  const gram = document.getElementById('adminSkuGrammage').value.trim().toUpperCase();
+  const mrp  = parseFloat(document.getElementById('adminSkuMrp').value);
+  const pcsP = parseFloat(document.getElementById('adminSkuPcsPrice').value);
+  const cld  = parseInt(document.getElementById('adminSkuCld').value);
+  const cldP = parseFloat(document.getElementById('adminSkuCldPrice').value);
+
+  if (!name || isNaN(mrp) || isNaN(cld) || cld < 1) {
+    showToast('⚠️ Fill Name, MRP, and CLD Size!'); return;
+  }
+  if (!cat || !SKU_DATA[cat]) { showToast('⚠️ Select a category!'); return; }
+
+  const finalPcsP = isNaN(pcsP) ? mrp : pcsP;
+  const finalCldP = isNaN(cldP) ? (finalPcsP * cld) : cldP;
+  const finalBrand = brand || extractBrand(name, cat);
+  const finalGram = gram || extractGrammage(name);
+
+  SKU_DATA[cat].push([name, mrp, cld, finalPcsP, finalCldP, finalGram, finalBrand, true]);
+  saveSKUData();
+
+  document.getElementById('adminSkuName').value = '';
+  document.getElementById('adminSkuGrammage').value = '';
+  document.getElementById('adminSkuMrp').value = '';
+  document.getElementById('adminSkuPcsPrice').value = '';
+  document.getElementById('adminSkuCld').value = '';
+  document.getElementById('adminSkuCldPrice').value = '';
+  document.getElementById('adminSkuCldQty').value = '';
+
+  renderAdminSKUList();
+  showToast('✅ SKU added: ' + name);
+}
+
+function adminEditSKU(catEnc, i) {
+  const cat = decodeURIComponent(catEnc.replace(/_/g, '%'));
+  const sku = SKU_DATA[cat][i];
+  editingSkuKey = catEnc + '_' + i;
+
+  const newName = prompt('SKU Name:', SKU_NAME(sku));
+  if (newName === null) return;
+
+  const newGram = prompt('Grammage:', SKU_GRAM(sku));
+  if (newGram === null) return;
+
+  const newMrp = parseFloat(prompt('MRP (₹):', SKU_MRP(sku)));
+  if (isNaN(newMrp)) { showToast('❌ Invalid MRP'); return; }
+
+  const newPcsP = parseFloat(prompt('PTR (Per PCS) (₹):', SKU_PCS(sku)));
+  if (isNaN(newPcsP)) { showToast('❌ Invalid PTR'); return; }
+
+  const newCld = parseInt(prompt('CLD Size (pcs per CLD):', SKU_CLD(sku)));
+  if (isNaN(newCld) || newCld < 1) { showToast('❌ Invalid CLD size'); return; }
+
+  const newCldP = parseFloat(prompt('PTR (Per CLD) (₹):', SKU_CLDP(sku)));
+  if (isNaN(newCldP)) { showToast('❌ Invalid PTR (Per CLD)'); return; }
+
+  const newBrand = prompt('Brand:', SKU_BRAND(sku));
+  if (newBrand === null) return;
+
+  SKU_DATA[cat][i] = [newName.toUpperCase(), newMrp, newCld, newPcsP, newCldP, newGram.toUpperCase(), newBrand.toUpperCase(), SKU_ACT(sku)];
+  saveSKUData();
+  renderAdminSKUList();
+  showToast('✅ SKU updated!');
+}
+
+function adminToggleSKU(catEnc, i) {
+  const cat = decodeURIComponent(catEnc.replace(/_/g, '%'));
+  const sku = SKU_DATA[cat][i];
+  sku[7] = !SKU_ACT(sku);
+  saveSKUData();
+  renderAdminSKUList();
+  showToast(SKU_ACT(sku) ? '✅ SKU activated' : '🚫 SKU deactivated');
+}
+
+function adminDelSKU(catEnc, i) {
+  const cat = decodeURIComponent(catEnc.replace(/_/g, '%'));
+  if (!confirm('Delete "' + SKU_NAME(SKU_DATA[cat][i]) + '"?')) return;
+  SKU_DATA[cat].splice(i, 1);
+  saveSKUData();
+  renderAdminSKUList();
+  showToast('🗑️ SKU deleted!');
+}
+
+// ============================================================
+// ADMIN — BRAND MANAGER
+// ============================================================
+function renderAdminBrandList() {
+  const filterCat = document.getElementById('adminBrandFilterCat').value;
+  const container = document.getElementById('adminBrandList');
+  container.innerHTML = '';
+
+  const cats = filterCat ? [filterCat] : Object.keys(SKU_DATA);
+  cats.forEach(cat => {
+    if (!SKU_DATA[cat]) return;
+    const catLabel = document.createElement('div');
+    catLabel.style.cssText = 'font-size:11px;font-weight:800;color:var(--saffron);text-transform:uppercase;letter-spacing:1px;padding:8px 0 4px;';
+    catLabel.textContent = cat;
+    container.appendChild(catLabel);
+
+    const seen = new Set();
+    SKU_DATA[cat].forEach(sku => {
+      const b = SKU_BRAND(sku);
+      if (!b || seen.has(b)) return;
+      seen.add(b);
+      const div = document.createElement('div');
+      div.className = 'admin-brand-item';
+      const count = SKU_DATA[cat].filter(s => SKU_BRAND(s) === b).length;
+      div.innerHTML = `
+        <span class="admin-brand-label">${b}</span>
+        <span style="font-size:11px;color:var(--light);">${count} SKUs</span>
+      `;
+      container.appendChild(div);
+    });
+  });
+}
+
+function adminAddBrand() {
+  const cat = document.getElementById('adminBrandCat').value;
+  const name = document.getElementById('adminBrandName').value.trim().toUpperCase();
+  if (!cat) { showToast('⚠️ Select a category!'); return; }
+  if (!name) { showToast('⚠️ Brand name required!'); return; }
+
+  const exists = SKU_DATA[cat].some(sku => SKU_BRAND(sku) === name);
+  if (exists) { showToast('⚠️ Brand already exists in this category!'); return; }
+
+  SKU_DATA[cat].push([name + ' - NEW SKU', 0, 1, 0, 0, '', name, false]);
+  saveSKUData();
+  document.getElementById('adminBrandName').value = '';
+  renderAdminBrandList();
+  renderAdminSKUList();
+  showToast('✅ Brand added: ' + name);
+}
+
+// ============================================================
+// ADMIN — CATEGORY MANAGER
+// ============================================================
+function adminAddCategory() {
+  const emoji = document.getElementById('adminCatEmoji').value.trim();
+  const name  = document.getElementById('adminCatName').value.trim();
+  if (!name) { showToast('⚠️ Category name required!'); return; }
+  const fullName = (emoji ? emoji + ' ' : '') + name;
+  if (SKU_DATA[fullName]) { showToast('⚠️ Category already exists!'); return; }
+  SKU_DATA[fullName] = [];
+  saveSKUData();
+  document.getElementById('adminCatEmoji').value = '';
+  document.getElementById('adminCatName').value = '';
+  populateAdminCatSelects();
+  renderAdminCatList();
+  renderAdminBrandList();
+  showToast('✅ Category added: ' + fullName);
+}
+
+function renderAdminCatList() {
+  const container = document.getElementById('adminCatList');
+  container.innerHTML = '';
+  Object.keys(SKU_DATA).forEach(cat => {
+    const activeCount = SKU_DATA[cat].filter(s => SKU_ACT(s)).length;
+    const div = document.createElement('div');
+    div.className = 'admin-cat-item';
+    div.innerHTML = `
+      <span class="admin-cat-label">${cat}</span>
+      <span style="font-size:11px;color:var(--light);">${SKU_DATA[cat].length} SKUs (${activeCount} active)</span>
+      <button class="btn-admin-del" onclick="adminDelCategory('${escId(cat)}')">🗑️</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function adminDelCategory(catEnc) {
+  const cat = decodeURIComponent(catEnc.replace(/_/g, '%'));
+  if (SKU_DATA[cat] && SKU_DATA[cat].length > 0) {
+    if (!confirm('Category "' + cat + '" has ' + SKU_DATA[cat].length + ' SKUs. Delete ALL?')) return;
+  }
+  delete SKU_DATA[cat];
+  saveSKUData();
+  populateAdminCatSelects();
+  renderAdminCatList();
+  renderAdminBrandList();
+  showToast('🗑️ Category deleted!');
+}
+
+// ============================================================
+// ADMIN — GOOGLE SHEET
+// ============================================================
+function adminSaveSheetUrl() {
+  const url = document.getElementById('adminSheetUrl').value.trim();
+  try { localStorage.setItem(SHEET_URL, url); } catch(e) {}
+  showToast(url ? '✅ Sheet URL saved!' : '⚠️ URL cleared');
+}
+
+function adminTestSheet() {
+  const url = getSheetUrl();
+  if (!url) { showToast('⚠️ No URL saved yet!'); return; }
+  showToast('🔗 Sending test ping…');
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'TEST', rows: [['TEST', new Date().toLocaleString(), 'Patanjali Order Builder ping']] }),
+    mode: 'no-cors'
+  }).then(() => showToast('✅ Ping sent! Check Sheet.')).catch(() => showToast('❌ Connection failed. Check URL.'));
+}
+
+function copyAppsScript() {
+  copyText(APPS_SCRIPT, false);
+  showToast('📋 Script copied!');
+}
+
+// ============================================================
+// ADMIN — DASHBOARD — Updated with ZSM in CSV export
+// ============================================================
+function renderDashboard() {
+  const container = document.getElementById('adminDashboardContent');
+  const today = todayStr();
+
+  let orderLogs = [];
+  let noOrderLogs = [];
+  try {
+    const ol = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    orderLogs = ol[today] || [];
+    const nl = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+    noOrderLogs = nl[today] || [];
+  } catch(e) {}
+
+  let totalOrders = 0, totalAmt = 0, totalShops = new Set(), totalNoOrders = 0;
+  let totalSKUs = 0;
+  Object.keys(SKU_DATA).forEach(cat => {
+    totalSKUs += SKU_DATA[cat].filter(s => SKU_ACT(s)).length;
+  });
+
+  const empMap = {};
+  const asmMap = {};
+  const zsmMap = {};
+  const catMap = {};
+  const brandMap = {};
+
+  orderLogs.forEach(log => {
+    totalOrders++;
+    const amt = parseFloat(log.meta.grandTotal) || 0;
+    totalAmt += amt;
+    totalShops.add(log.meta.retailer);
+
+    const empKey = (log.meta.empCode || 'UNKNOWN') + ' — ' + (log.meta.name || '');
+    if (!empMap[empKey]) empMap[empKey] = { orders: 0, amt: 0, shops: new Set(), cats: {}, brands: {} };
+    empMap[empKey].orders++;
+    empMap[empKey].amt += amt;
+    empMap[empKey].shops.add(log.meta.retailer);
+
+    const asmKey = log.meta.asm || 'Unknown ASM';
+    if (!asmMap[asmKey]) asmMap[asmKey] = { orders: 0, amt: 0, shops: new Set() };
+    asmMap[asmKey].orders++;
+    asmMap[asmKey].amt += amt;
+    asmMap[asmKey].shops.add(log.meta.retailer);
+
+    const zsmKey = log.meta.zsm || 'Unknown ZSM';
+    if (!zsmMap[zsmKey]) zsmMap[zsmKey] = { orders: 0, amt: 0 };
+    zsmMap[zsmKey].orders++;
+    zsmMap[zsmKey].amt += amt;
+
+    log.rows.forEach(row => {
+      const cat = row[12] || 'Unknown';
+      const brand = row[11] ? extractBrand(row[11], cat) : 'Unknown';
+      const rowAmt = parseFloat(row[16]) || 0;
+
+      if (!catMap[cat]) catMap[cat] = { amt: 0, skus: 0 };
+      catMap[cat].amt += rowAmt;
+      catMap[cat].skus++;
+
+      if (!brandMap[brand]) brandMap[brand] = { amt: 0, skus: 0 };
+      brandMap[brand].amt += rowAmt;
+      brandMap[brand].skus++;
+
+      if (!empMap[empKey].cats[cat]) empMap[empKey].cats[cat] = { amt: 0, skus: 0 };
+      empMap[empKey].cats[cat].amt += rowAmt;
+      empMap[empKey].cats[cat].skus++;
+
+      if (!empMap[empKey].brands[brand]) empMap[empKey].brands[brand] = { amt: 0, skus: 0 };
+      empMap[empKey].brands[brand].amt += rowAmt;
+      empMap[empKey].brands[brand].skus++;
+    });
+  });
+
+  noOrderLogs.forEach(entry => {
+    totalNoOrders++;
+    const empKey = (entry.empCode || 'UNKNOWN') + ' — ' + (entry.name || '');
+    if (!empMap[empKey]) empMap[empKey] = { orders: 0, amt: 0, shops: new Set(), cats: {}, brands: {}, noOrders: 0 };
+    empMap[empKey].noOrders = (empMap[empKey].noOrders || 0) + 1;
+  });
+
+  let html = '';
+
+  html += '<div class="dash-grid">';
+  html += '<div class="dash-card"><div class="value">' + totalOrders + '</div><div class="label">Total Orders</div></div>';
+  html += '<div class="dash-card"><div class="value">₹' + totalAmt.toFixed(0) + '</div><div class="label">Total Sales</div></div>';
+  html += '<div class="dash-card"><div class="value">' + totalShops.size + '</div><div class="label">Unique Shops</div></div>';
+  html += '<div class="dash-card"><div class="value">' + totalNoOrders + '</div><div class="label">No-Orders</div></div>';
+  html += '<div class="dash-card full"><div class="value">' + totalSKUs + '</div><div class="label">Active SKUs in Catalog</div></div>';
+  html += '</div>';
+
+  if (totalOrders === 0 && totalNoOrders === 0) {
+    html += '<div class="empty-state"><div class="icon">📊</div><p>No data logged today yet.</p></div>';
+    container.innerHTML = html;
+    return;
+  }
+
+  if (Object.keys(catMap).length > 0) {
+    html += '<div class="dash-section-title">📂 Category-wise Summary</div>';
+    html += '<div class="dash-table-wrap"><table class="dash-table">';
+    html += '<thead><tr><th>Category</th><th style="text-align:right;">SKUs Sold</th><th style="text-align:right;">Amount</th></tr></thead><tbody>';
+    Object.keys(catMap).sort((a,b) => catMap[b].amt - catMap[a].amt).forEach(cat => {
+      html += '<tr><td>' + cat + '</td><td class="num">' + catMap[cat].skus + '</td><td class="num">₹' + catMap[cat].amt.toFixed(0) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  if (Object.keys(brandMap).length > 0) {
+    html += '<div class="dash-section-title">🏷️ Brand-wise Summary</div>';
+    html += '<div class="dash-table-wrap"><table class="dash-table">';
+    html += '<thead><tr><th>Brand</th><th style="text-align:right;">SKUs Sold</th><th style="text-align:right;">Amount</th></tr></thead><tbody>';
+    Object.keys(brandMap).sort((a,b) => brandMap[b].amt - brandMap[a].amt).forEach(brand => {
+      html += '<tr><td>' + brand + '</td><td class="num">' + brandMap[brand].skus + '</td><td class="num">₹' + brandMap[brand].amt.toFixed(0) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  if (Object.keys(empMap).length > 0) {
+    html += '<div class="dash-section-title">👤 Employee-wise Summary</div>';
+    Object.keys(empMap).forEach(empKey => {
+      const d = empMap[empKey];
+      html += '<div style="background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);">';
+      html += '<div style="font-weight:800;font-size:13px;color:var(--dark);margin-bottom:4px;">' + empKey + '</div>';
+      html += '<div style="font-size:11px;color:var(--mid);margin-bottom:8px;">Orders: <b>' + d.orders + '</b> &nbsp;|&nbsp; Shops: <b>' + d.shops.size + '</b> &nbsp;|&nbsp; No-Orders: <b style="color:var(--red);">' + (d.noOrders || 0) + '</b> &nbsp;|&nbsp; Total: <b style="color:var(--green);">₹' + d.amt.toFixed(0) + '</b></div>';
+
+      if (Object.keys(d.cats).length > 0) {
+        html += '<table class="summary-table" style="margin-top:6px;"><thead><tr><th>Category</th><th>SKUs</th><th>Amount</th></tr></thead><tbody>';
+        Object.keys(d.cats).sort((a,b) => d.cats[b].amt - d.cats[a].amt).forEach(cat => {
+          html += '<tr><td>' + cat + '</td><td>' + d.cats[cat].skus + '</td><td>₹' + d.cats[cat].amt.toFixed(0) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      html += '</div>';
+    });
+  }
+
+  if (Object.keys(asmMap).length > 0) {
+    html += '<div class="dash-section-title">🎯 ASM-wise Summary</div>';
+    html += '<div class="dash-table-wrap"><table class="dash-table">';
+    html += '<thead><tr><th>ASM</th><th style="text-align:right;">Orders</th><th style="text-align:right;">Shops</th><th style="text-align:right;">Amount</th></tr></thead><tbody>';
+    Object.keys(asmMap).sort((a,b) => asmMap[b].amt - asmMap[a].amt).forEach(asm => {
+      html += '<tr><td>' + asm + '</td><td class="num">' + asmMap[asm].orders + '</td><td class="num">' + asmMap[asm].shops.size + '</td><td class="num">₹' + asmMap[asm].amt.toFixed(0) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  if (Object.keys(zsmMap).length > 0) {
+    html += '<div class="dash-section-title">🌐 ZSM-wise Summary (Pan India)</div>';
+    html += '<div class="dash-table-wrap"><table class="dash-table">';
+    html += '<thead><tr><th>ZSM</th><th style="text-align:right;">Orders</th><th style="text-align:right;">Amount</th></tr></thead><tbody>';
+    Object.keys(zsmMap).sort((a,b) => zsmMap[b].amt - zsmMap[a].amt).forEach(zsm => {
+      html += '<tr><td>' + zsm + '</td><td class="num">' + zsmMap[zsm].orders + '</td><td class="num">₹' + zsmMap[zsm].amt.toFixed(0) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  html += '<div style="display:flex;gap:8px;margin-top:10px;">';
+  html += '<button class="btn-admin-primary" onclick="exportSummaryExcel()" style="flex:1;">📥 Export CSV</button>';
+  html += '<button onclick="clearTodayLogs();renderDashboard();" style="flex:0 0 auto;padding:10px 12px;background:#FFF0F0;color:var(--red);border:1.5px solid #FFCDD2;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🗑️ Clear Logs</button>';
+  html += '</div>';
+
+  container.innerHTML = html;
+}
+
+function clearTodayLogs() {
+  if (!confirm('Clear all today\'s logs? This cannot be undone.')) return;
+  const today = todayStr();
+  try {
+    let ol = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    delete ol[today];
+    localStorage.setItem(ORDER_LOGS, JSON.stringify(ol));
+    let nl = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+    delete nl[today];
+    localStorage.setItem(NO_ORDER_LOGS, JSON.stringify(nl));
+  } catch(e) {}
+  updateNoOrderBar();
+  showToast('🗑️ Today\'s logs cleared');
+}
+
+// ============================================================
+// EXPORT CSV — Now includes ZSM column for Pan India reporting
+// ============================================================
+function exportSummaryExcel() {
+  const today = todayStr();
+  let orderLogs = [];
+  let noOrderLogs = [];
+  try {
+    const ol = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    orderLogs = ol[today] || [];
+    const nl = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+    noOrderLogs = nl[today] || [];
+  } catch(e) {}
+
+  if (orderLogs.length === 0 && noOrderLogs.length === 0) {
+    showToast('⚠️ No data to export!'); return;
+  }
+
+  let csv = 'PATANJALI ORDER BUILDER — DAILY SUMMARY\n';
+  csv += 'Date: ' + today + '\n\n';
+
+  // Orders section with ZSM column
+  csv += 'ORDERS\n';
+  csv += 'Date,Time,Order No,Emp Code,Salesman,ZSM,ASM,Beat,DB,Shop,Mobile,SKU,Category,Pcs,CLD,Total Pcs,Amount\n';
+  orderLogs.forEach(log => {
+    log.rows.forEach(row => {
+      csv += row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',') + '\n';
+    });
+  });
+
+  // No Orders section with ZSM column
+  csv += '\nNO ORDERS\n';
+  csv += 'Date,Time,Emp Code,Salesman,ZSM,ASM,Beat,DB,Shop,Mobile,Reason\n';
+  noOrderLogs.forEach(entry => {
+    csv += [entry.dateStr, entry.timeStr, entry.empCode, entry.name, entry.zsm, entry.asm, entry.beat, entry.db, entry.shop, entry.mobile, entry.reason]
+      .map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(',') + '\n';
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'Patanjali_Orders_' + today + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV exported!');
+}
+
+// ============================================================
+// ADMIN — PASSWORD CHANGE
+// ============================================================
+function changeAdminPassword() {
+  const cur     = document.getElementById('chPwdCurrent').value;
+  const newPwd  = document.getElementById('chPwdNew').value;
+  const confirm = document.getElementById('chPwdConfirm').value;
+  if (cur !== getAdminPwd()) { showToast('❌ Current password wrong!'); return; }
+  if (!newPwd || newPwd.length < 4) { showToast('⚠️ New password too short!'); return; }
+  if (newPwd !== confirm) { showToast('❌ Passwords don\'t match!'); return; }
+  try { localStorage.setItem(ADMIN_PWD, newPwd); } catch(e) {}
+  document.getElementById('chPwdCurrent').value = '';
+  document.getElementById('chPwdNew').value = '';
+  document.getElementById('chPwdConfirm').value = '';
+  showToast('✅ Password changed!');
+}
+
+function resetSKUMaster() {
+  if (!confirm('Reset ALL SKU data to factory defaults? Any custom SKUs/categories will be lost.')) return;
+  try {
+    localStorage.removeItem(SKU_CUSTOM);
+    localStorage.removeItem(BRANDS_KEY);
+    localStorage.setItem(SKU_VERSION, '2');
+  } catch(e) {}
+  SKU_DATA = JSON.parse(JSON.stringify(DEFAULT_SKU_DATA));
+  showToast('✅ SKU Master reset!');
+  closeAdminPanel();
+}
+
+// ============================================================
+// BACKUP & RESTORE
+// ============================================================
+function exportBackup() {
+  const backup = {
+    version: '2.0',
+    exportedAt: new Date().toISOString(),
+    skuData: SKU_DATA,
+    settings: {
+      adminPwd: getAdminPwd(),
+      sheetUrl: getSheetUrl()
+    },
+    userDetails: null,
+    orderLogs: null,
+    noOrderLogs: null
+  };
+
+  try {
+    const ud = localStorage.getItem(DAILY_KEY);
+    const udDate = localStorage.getItem(DAILY_DATE);
+    if (ud) backup.userDetails = { data: JSON.parse(ud), date: udDate };
+  } catch(e) {}
+
+  try {
+    backup.orderLogs = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    backup.noOrderLogs = JSON.parse(localStorage.getItem(NO_ORDER_LOGS) || '{}');
+  } catch(e) {}
+
+  const json = JSON.stringify(backup, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Patanjali_Backup_' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✅ Backup exported!');
+}
+
+function importBackup(input) {
+  const file = input.files[0];
+  const statusEl = document.getElementById('importStatus');
+  if (!file) return;
+
+  statusEl.style.display = 'block';
+  statusEl.textContent = '📁 Reading file...';
+  statusEl.style.color = 'var(--mid)';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!data.version) { throw new Error('Invalid backup file: missing version'); }
+      if (!data.skuData || typeof data.skuData !== 'object') { throw new Error('Invalid backup: missing SKU data'); }
+
+      const skuCount = Object.values(data.skuData).reduce((a, b) => a + (b.length || 0), 0);
+      const orderDays = data.orderLogs ? Object.keys(data.orderLogs).length : 0;
+
+      if (!confirm('Restore backup?\n\n• ' + skuCount + ' SKUs\n• ' + orderDays + ' days of orders\n• Current data will be OVERWRITTEN')) {
+        statusEl.textContent = '❌ Cancelled by user';
+        statusEl.style.color = 'var(--red)';
+        input.value = '';
+        return;
+      }
+
+      localStorage.setItem(SKU_CUSTOM, JSON.stringify(data.skuData));
+      localStorage.setItem(SKU_VERSION, data.version);
+      SKU_DATA = JSON.parse(JSON.stringify(data.skuData));
+
+      if (data.settings) {
+        if (data.settings.adminPwd) localStorage.setItem(ADMIN_PWD, data.settings.adminPwd);
+        if (data.settings.sheetUrl) localStorage.setItem(SHEET_URL, data.settings.sheetUrl);
+      }
+
+      if (data.userDetails) {
+        if (data.userDetails.data) localStorage.setItem(DAILY_KEY, JSON.stringify(data.userDetails.data));
+        if (data.userDetails.date) localStorage.setItem(DAILY_DATE, data.userDetails.date);
+      }
+
+      if (data.orderLogs) localStorage.setItem(ORDER_LOGS, JSON.stringify(data.orderLogs));
+      if (data.noOrderLogs) localStorage.setItem(NO_ORDER_LOGS, JSON.stringify(data.noOrderLogs));
+
+      statusEl.textContent = '✅ Backup restored successfully! Reloading...';
+      statusEl.style.color = 'var(--green)';
+      showToast('✅ Backup restored!');
+
+      setTimeout(() => {
+        closeAdminPanel();
+        buildUI();
+        loadDailyDetails();
+        updateNoOrderBar();
+      }, 1500);
+
+    } catch(err) {
+      statusEl.textContent = '❌ Error: ' + err.message;
+      statusEl.style.color = 'var(--red)';
+    }
+    input.value = '';
+  };
+  reader.onerror = function() {
+    statusEl.textContent = '❌ Failed to read file';
+    statusEl.style.color = 'var(--red)';
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// END OF DAY SUMMARY — Now includes ASM & Beat for clarity
+// ============================================================
+function showEODSummary() {
+  const today = todayStr();
+
+  let orderLogs = [];
+  try {
+    const ol = JSON.parse(localStorage.getItem(ORDER_LOGS) || '{}');
+    orderLogs = ol[today] || [];
+  } catch(e) {}
+
+  if (orderLogs.length === 0) {
+    showToast('⚠️ No orders today!');
+    return;
+  }
+
+  let totalOrders = 0, totalAmt = 0;
+  const catMap = {};
+  const brandMap = {};
+
+  orderLogs.forEach(log => {
+    totalOrders++;
+    const amt = parseFloat(log.meta.grandTotal) || 0;
+    totalAmt += amt;
+
+    log.rows.forEach(row => {
+      const cat = row[12] || 'Unknown';
+      const brand = row[11] ? extractBrand(row[11], cat) : 'Unknown';
+      const rowAmt = parseFloat(row[16]) || 0;
+
+      if (!catMap[cat]) catMap[cat] = { amt: 0, skus: 0 };
+      catMap[cat].amt += rowAmt;
+      catMap[cat].skus++;
+
+      if (!brandMap[brand]) brandMap[brand] = { amt: 0, skus: 0 };
+      brandMap[brand].amt += rowAmt;
+      brandMap[brand].skus++;
+    });
+  });
+
+  const name = document.getElementById('soName').value.trim() || 'Salesman';
+  const empCode = document.getElementById('empCode').value.trim();
+  const asm = document.getElementById('asm').value.trim();
+  const beat = document.getElementById('beat').value.trim();
+
+  // Build WhatsApp message — includes ASM & Beat for clarity
+  let lines = [];
+  lines.push('*📊 END OF DAY SUMMARY*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*Salesman* - ' + name + (empCode ? ' (' + empCode + ')' : ''));
+  if (asm) lines.push('*ASM Name* - ' + asm);
+  if (beat) lines.push('*Beat Name* - ' + beat);
+  lines.push('*Date* - ' + new Date().toLocaleDateString('en-IN'));
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*Total Orders:* ' + totalOrders);
+  lines.push('*Total Sales:* ₹' + totalAmt.toFixed(0));
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+
+  lines.push('*CATEGORY-WISE:*');
+  Object.keys(catMap).sort((a,b) => catMap[b].amt - catMap[a].amt).forEach(cat => {
+    lines.push('• ' + cat + ': ₹' + catMap[cat].amt.toFixed(0) + ' (' + catMap[cat].skus + ' items)');
+  });
+  lines.push('');
+
+  lines.push('*BRAND-WISE:*');
+  Object.keys(brandMap).sort((a,b) => brandMap[b].amt - brandMap[a].amt).forEach(brand => {
+    lines.push('• ' + brand + ': ₹' + brandMap[brand].amt.toFixed(0) + ' (' + brandMap[brand].skus + ' items)');
+  });
+
+  lines.push('━━━━━━━━━━━━━━━━━━━━');
+  lines.push('_Sent via Patanjali Order Builder_');
+
+  const msg = lines.join('\n');
+
+  // Build modal content with ASM & Beat display
+  let html = '<div class="eod-summary-box">';
+  html += '<div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--saffron);">📊 End of Day Summary</div>';
+  html += '<div style="font-size:12px;color:var(--mid);margin-bottom:6px;">' + name + (empCode ? ' (' + empCode + ')' : '') + '</div>';
+
+  if (asm || beat) {
+    html += '<div style="background:var(--blue-light);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:var(--blue);">';
+    if (asm) html += '<b>ASM:</b> ' + asm + ' &nbsp; ';
+    if (beat) html += '<b>Beat:</b> ' + beat;
+    html += '</div>';
+  }
+
+  html += '<div style="font-size:12px;color:var(--light);margin-bottom:10px;">' + new Date().toLocaleDateString('en-IN') + '</div>';
+
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">';
+  html += '<div style="background:var(--green-pale);border-radius:8px;padding:10px;text-align:center;"><div style="font-family:Baloo 2;font-size:20px;font-weight:800;color:var(--green);">' + totalOrders + '</div><div style="font-size:11px;color:var(--mid);">Orders</div></div>';
+  html += '<div style="background:var(--saffron-pale);border-radius:8px;padding:10px;text-align:center;"><div style="font-family:Baloo 2;font-size:20px;font-weight:800;color:var(--saffron);">₹' + totalAmt.toFixed(0) + '</div><div style="font-size:11px;color:var(--mid);">Total Sales</div></div>';
+  html += '</div>';
+
+  html += '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">📂 Category-wise</div>';
+  Object.keys(catMap).sort((a,b) => catMap[b].amt - catMap[a].amt).forEach(cat => {
+    html += '<div class="eod-cat-row"><span class="eod-cat-name">' + cat + '</span><span class="eod-cat-amt">₹' + catMap[cat].amt.toFixed(0) + '</span></div>';
+  });
+
+  html += '<div style="font-weight:700;font-size:13px;margin:12px 0 6px;">🏷️ Brand-wise</div>';
+  Object.keys(brandMap).sort((a,b) => brandMap[b].amt - brandMap[a].amt).forEach(brand => {
+    html += '<div class="eod-cat-row"><span class="eod-cat-name">' + brand + '</span><span class="eod-cat-amt">₹' + brandMap[brand].amt.toFixed(0) + '</span></div>';
+  });
+
+  html += '</div>';
+
+  showEODSummary._message = msg;
+
+  document.getElementById('eodContent').innerHTML = html;
+  document.getElementById('eodModal').classList.add('open');
+}
+
+function closeEODModal() {
+  document.getElementById('eodModal').classList.remove('open');
+}
+
+function copyEODToWhatsApp() {
+  const msg = showEODSummary._message;
+  if (!msg) return;
+  copyText(msg, false);
+  closeEODModal();
+}
+
+// ============================================================
+// USER MANUAL — Inline help for field users
+// ============================================================
+function openUserManual() {
+  const content = document.getElementById('userManualContent');
+  const isIOSDevice = isIOS();
+
+  content.innerHTML = `
+    <div style="background:var(--saffron-pale);border-radius:10px;padding:12px;margin-bottom:12px;text-align:center;">
+      <div style="font-family:Baloo 2;font-size:16px;font-weight:800;color:var(--saffron);">📖 Quick Start Guide</div>
+      <div style="font-size:11px;color:var(--mid);margin-top:4px;">Everything you need to place orders quickly</div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:6px;">🚀 Daily Routine (4 Steps)</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--border);">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <div style="background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">1</div>
+          <div><b>Fill Daily Details</b> — Enter your name, emp code, ASM, Beat, DB. Add ZSM if required for pan-India reporting. Tap <b>"Save for Today"</b>. This locks till midnight.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <div style="background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">2</div>
+          <div><b>Enter Shop Details</b> — Type shop name and mobile number.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <div style="background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">3</div>
+          <div><b>Select Items</b> — Use category tabs or search. Enter quantity in PCS or CLD boxes. Green highlight = item selected.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <div style="background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">4</div>
+          <div><b>Copy & Send</b> — Tap 📋 to copy, then paste in WhatsApp. The app clears for next order automatically.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:6px;">📋 Understanding SKU Labels</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--border);font-size:11px;line-height:1.8;">
+        <b>MRP</b> = Maximum Retail Price per Carton/Case<br>
+        <b>PTR (Per PCS)</b> = Price to Retailer per Piece<br>
+        <b>CLD=12pcs @ ₹XXXX</b> = Carton contains 12 pieces at ₹XXXX PTR per carton<br>
+        <b>PCS</b> = Enter loose pieces quantity<br>
+        <b>CLD</b> = Enter full carton quantity
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:6px;">🎯 Quick Tips</div>
+      <ul style="padding-left:16px;line-height:1.8;">
+        <li><b>Search:</b> Type "Gold" or "Marie" to filter all matching SKUs</li>
+        <li><b>No Order:</b> Tap 🚫 button if shop gives no order — select reason</li>
+        <li><b>End of Day:</b> Tap 📊 to see your daily summary with ASM & Beat</li>
+        <li><b>Preview:</b> Tap 👁 to see message before copying</li>
+        <li><b>Clear:</b> Tap 🗑️ to reset all selected items</li>
+        <li><b>Daily Details auto-reset</b> at midnight every day</li>
+      </ul>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:6px;">📱 ${isIOSDevice ? 'iPhone / iPad' : 'Android'} — Copying</div>
+      ${isIOSDevice ? `
+      <div style="background:#FFF3CD;border-radius:8px;padding:10px;border:1px solid #FFEAA7;font-size:11px;line-height:1.8;">
+        <b>iOS Special Steps:</b><br>
+        1. Tap 📋 — a popup appears with selected text<br>
+        2. Tap the text box → "Select All" → "Copy"<br>
+        3. Open WhatsApp → paste in chat<br><br>
+        ⚠️ iOS requires manual copy — the app will highlight the text for you.
+      </div>
+      ` : `
+      <div style="background:var(--green-pale);border-radius:8px;padding:10px;border:1px solid #A8D5B5;font-size:11px;line-height:1.8;">
+        <b>Android — Auto Copy:</b><br>
+        1. Tap 📋 button<br>
+        2. Message auto-copies to clipboard<br>
+        3. Open WhatsApp → Long press chat box → Paste<br><br>
+        ✅ "Copied!" toast confirms it worked.
+      </div>
+      `}
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:6px;">❓ Common Issues</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--border);font-size:11px;line-height:1.8;">
+        <b>"Fill Salesman Name & Shop Name"</b> — Both fields are required before copying.<br><br>
+        <b>"No items selected"</b> — Enter quantity (PCS or CLD) for at least one SKU.<br><br>
+        <b>Items not clearing after copy</b> — This only happens if auto-clear fails. Tap 🗑️ manually.<br><br>
+        <b>App shows old data next day</b> — Daily Details auto-reset at midnight. If not, tap "Edit Details" then re-save.
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:10px;color:var(--light);font-size:11px;">
+      Patanjali Order Builder v4.0<br>
+      Need admin help? Contact your manager.
+    </div>
+  `;
+
+  document.getElementById('userManualModal').classList.add('open');
+}
+
+function closeUserManual() {
+  document.getElementById('userManualModal').classList.remove('open');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadDailyDetails();
+initOrderNum();
+buildUI();
+updateNoOrderBar();
+</script>
+</body>
+</html>
